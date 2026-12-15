@@ -475,6 +475,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return budget;
     }
 
+    public boolean insertOrUpdateBudget(int categoryId, double limitAmount, String monthYear) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(COL_BUDGET_CAT_ID, categoryId);
+        cv.put(COL_BUDGET_LIMIT, limitAmount);
+        cv.put(COL_BUDGET_MONTH_YEAR, monthYear);
+
+        // Check if budget exists for this category and month
+        String checkQuery = "SELECT " + COL_BUDGET_ID + " FROM " + TABLE_BUDGETS +
+                " WHERE " + COL_BUDGET_CAT_ID + " = ? AND " + COL_BUDGET_MONTH_YEAR + " = ?";
+        Cursor cursor = db.rawQuery(checkQuery, new String[]{String.valueOf(categoryId), monthYear});
+
+        if (cursor.moveToFirst()) {
+            int budgetId = cursor.getInt(0);
+            cursor.close();
+            int updated = db.update(TABLE_BUDGETS, cv, COL_BUDGET_ID + " = ?", new String[]{String.valueOf(budgetId)});
+            return updated > 0;
+        } else {
+            cursor.close();
+            long inserted = db.insert(TABLE_BUDGETS, null, cv);
+            return inserted != -1;
+        }
+    }
+
     private double getUsedAmountForCategory(int categoryId) {
         SQLiteDatabase db = this.getReadableDatabase();
         String query = "SELECT SUM(" + COL_TRANS_AMOUNT + ") FROM " + TABLE_TRANSACTIONS +
