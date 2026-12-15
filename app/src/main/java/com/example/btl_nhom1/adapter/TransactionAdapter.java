@@ -19,13 +19,28 @@ import java.util.List;
 
 public class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.TransactionViewHolder> {
 
+    public interface OnItemClickListener {
+        void onItemClick(Transaction transaction);
+    }
+
     private final Context context;
     private List<Transaction> transactionList;
+    private OnItemClickListener listener;
     private final DecimalFormat formatter = new DecimalFormat("#,###");
 
     public TransactionAdapter(Context context, List<Transaction> transactionList) {
         this.context = context;
         this.transactionList = transactionList;
+    }
+
+    public TransactionAdapter(Context context, List<Transaction> transactionList, OnItemClickListener listener) {
+        this.context = context;
+        this.transactionList = transactionList;
+        this.listener = listener;
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
     }
 
     public void updateData(List<Transaction> newList) {
@@ -64,6 +79,12 @@ public class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.
             holder.imgCategoryIcon.setImageResource(R.drawable.ic_expense);
             holder.imgCategoryIcon.setBackground(ContextCompat.getDrawable(context, R.color.expense_light));
         }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onItemClick(t);
+            }
+        });
     }
 
     @Override

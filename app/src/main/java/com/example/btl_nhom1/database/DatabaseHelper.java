@@ -13,6 +13,7 @@ import com.example.btl_nhom1.model.Wallet;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -249,6 +250,183 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 " ORDER BY t." + COL_TRANS_ID + " DESC LIMIT " + limit;
 
         Cursor cursor = db.rawQuery(query, null);
+        if (cursor.moveToFirst()) {
+            do {
+                Transaction t = new Transaction(
+                        cursor.getInt(0),
+                        cursor.getDouble(1),
+                        cursor.getString(2),
+                        cursor.getInt(3),
+                        cursor.getString(4) != null ? cursor.getString(4) : "Chưa phân loại",
+                        cursor.getInt(5),
+                        cursor.getString(6) != null ? cursor.getString(6) : "Ví chính",
+                        cursor.getString(7),
+                        cursor.getString(8)
+                );
+                list.add(t);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
+    }
+
+    public Transaction getTransactionById(int id) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT t." + COL_TRANS_ID + ", t." + COL_TRANS_AMOUNT + ", t." + COL_TRANS_DATE +
+                ", t." + COL_TRANS_CAT_ID + ", c." + COL_CAT_NAME +
+                ", t." + COL_TRANS_WALLET_ID + ", w." + COL_WALLET_NAME +
+                ", t." + COL_TRANS_NOTE + ", t." + COL_TRANS_TYPE +
+                " FROM " + TABLE_TRANSACTIONS + " t " +
+                " LEFT JOIN " + TABLE_CATEGORIES + " c ON t." + COL_TRANS_CAT_ID + " = c." + COL_CAT_ID +
+                " LEFT JOIN " + TABLE_WALLETS + " w ON t." + COL_TRANS_WALLET_ID + " = w." + COL_WALLET_ID +
+                " WHERE t." + COL_TRANS_ID + " = ?";
+
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(id)});
+        Transaction t = null;
+        if (cursor.moveToFirst()) {
+            t = new Transaction(
+                    cursor.getInt(0),
+                    cursor.getDouble(1),
+                    cursor.getString(2),
+                    cursor.getInt(3),
+                    cursor.getString(4) != null ? cursor.getString(4) : "Chưa phân loại",
+                    cursor.getInt(5),
+                    cursor.getString(6) != null ? cursor.getString(6) : "Ví chính",
+                    cursor.getString(7),
+                    cursor.getString(8)
+            );
+        }
+        cursor.close();
+        return t;
+    }
+
+    public boolean deleteTransaction(int transactionId) {
+        Transaction t = getTransactionById(transactionId);
+        if (t == null) return false;
+
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            // Reverse Wallet Balance Effect
+            if ("INCOME".equals(t.getType())) {
+                db.execSQL("UPDATE " + TABLE_WALLETS + " SET " + COL_WALLET_BALANCE + " = " + COL_WALLET_BALANCE + " - " + t.getAmount() +
+                        " WHERE " + COL_WALLET_ID + " = " + t.getWalletId());
+            } else {
+                db.execSQL("UPDATE " + TABLE_WALLETS + " SET " + COL_WALLET_BALANCE + " = " + COL_WALLET_BALANCE + " + " + t.getAmount() +
+                        " WHERE " + COL_WALLET_ID + " = " + t.getWalletId());
+            }
+
+            int deletedRows = db.delete(TABLE_TRANSACTIONS, COL_TRANS_ID + " = ?", new String[]{String.valueOf(transactionId)});
+            if (deletedRows > 0) {
+                db.setTransactionSuccessful();
+                return true;
+            }
+            return false;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public boolean updateTransaction(Transaction oldT, Transaction newT) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            // 1. Revert Old Transaction Balance Effect
+            if ("INCOME".equals(oldT.getType())) {
+                db.execSQL("UPDATE " + TABLE_WALLETS + " SET " + COL_WALLET_BALANCE + " = " + COL_WALLET_BALANCE + " - " + oldT.getAmount() +
+                        " WHERE " + COL_WALLET_ID + " = " + oldT.getWalletId());
+            } else {
+                db.execSQL("UPDATE " + TABLE_WALLETS + " SET " + COL_WALLET_BALANCE + " = " + COL_WALLET_BALANCE + " + " + oldT.getAmount() +
+                        " WHERE " + COL_WALLET_ID + " = " + oldT.getWalletId());
+            }
+
+            // 2. Apply New Transaction Balance Effect
+            if ("INCOME".equals(newT.getType())) {
+                db.execSQL("UPDATE " + TABLE_WALLETS + " SET " + COL_WALLET_BALANCE + " = " + COL_WALLET_BALANCE + " + " + newT.getAmount() +
+                        " WHERE " + COL_WALLET_ID + " = " + newT.getWalletId());
+            } else {
+                db.execSQL("UPDATE " + TABLE_WALLETS + " SET " + COL_WALLET_BALANCE + " = " + COL_WALLET_BALANCE + " - " + newT.getAmount() +
+                        " WHERE " + COL_WALLET_ID + " = " + newT.getWalletId());
+            }
+
+            // 3. Update Transaction Table Row
+            ContentValues cv = new ContentValues();
+            cv.put(COL_TRANS_AMOUNT, newT.getAmount());
+            cv.put(COL_TRANS_DATE, newT.getDate());
+            cv.put(COL_TRANS_CAT_ID, newT.getCategoryId());
+            cv.put(COL_TRANS_WALLET_ID, newT.getWalletId());
+            cv.put(COL_TRANS_NOTE, newT.getNote());
+            cv.put(COL_TRANS_TYPE, newT.getType());
+
+            int updatedRows = db.update(TABLE_TRANSACTIONS, cv, COL_TRANS_ID + " = ?", new String[]{String.valueOf(oldT.getId())});
+            if (updatedRows > 0) {
+                db.setTransactionSuccessful();
+                return true;
+            }
+            return false;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public List<Transaction> searchAndFilterTransactions(String keyword, String timeFilter, int catId, int walletId) {
+        List<Transaction> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        StringBuilder query = new StringBuilder("SELECT t." + COL_TRANS_ID + ", t." + COL_TRANS_AMOUNT + ", t." + COL_TRANS_DATE +
+                ", t." + COL_TRANS_CAT_ID + ", c." + COL_CAT_NAME +
+                ", t." + COL_TRANS_WALLET_ID + ", w." + COL_WALLET_NAME +
+                ", t." + COL_TRANS_NOTE + ", t." + COL_TRANS_TYPE +
+                " FROM " + TABLE_TRANSACTIONS + " t " +
+                " LEFT JOIN " + TABLE_CATEGORIES + " c ON t." + COL_TRANS_CAT_ID + " = c." + COL_CAT_ID +
+                " LEFT JOIN " + TABLE_WALLETS + " w ON t." + COL_TRANS_WALLET_ID + " = w." + COL_WALLET_ID +
+                " WHERE 1=1");
+
+        List<String> selectionArgs = new ArrayList<>();
+
+        // Keyword search (note or category name)
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            query.append(" AND (t.").append(COL_TRANS_NOTE).append(" LIKE ? OR c.").append(COL_CAT_NAME).append(" LIKE ?)");
+            String k = "%" + keyword.trim() + "%";
+            selectionArgs.add(k);
+            selectionArgs.add(k);
+        }
+
+        // Category filter
+        if (catId > 0) {
+            query.append(" AND t.").append(COL_TRANS_CAT_ID).append(" = ?");
+            selectionArgs.add(String.valueOf(catId));
+        }
+
+        // Wallet filter
+        if (walletId > 0) {
+            query.append(" AND t.").append(COL_TRANS_WALLET_ID).append(" = ?");
+            selectionArgs.add(String.valueOf(walletId));
+        }
+
+        // Time filter
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        Calendar cal = Calendar.getInstance();
+
+        if ("TODAY".equalsIgnoreCase(timeFilter)) {
+            String today = sdf.format(cal.getTime());
+            query.append(" AND t.").append(COL_TRANS_DATE).append(" = ?");
+            selectionArgs.add(today);
+        } else if ("THIS_WEEK".equalsIgnoreCase(timeFilter)) {
+            cal.set(Calendar.DAY_OF_WEEK, cal.getFirstDayOfWeek());
+            String weekStart = sdf.format(cal.getTime());
+            query.append(" AND t.").append(COL_TRANS_DATE).append(" >= ?");
+            selectionArgs.add(weekStart);
+        } else if ("THIS_MONTH".equalsIgnoreCase(timeFilter)) {
+            SimpleDateFormat monthSdf = new SimpleDateFormat("yyyy-MM", Locale.getDefault());
+            String thisMonth = monthSdf.format(cal.getTime());
+            query.append(" AND t.").append(COL_TRANS_DATE).append(" LIKE ?");
+            selectionArgs.add(thisMonth + "%");
+        }
+
+        query.append(" ORDER BY t.").append(COL_TRANS_ID).append(" DESC");
+
+        Cursor cursor = db.rawQuery(query.toString(), selectionArgs.toArray(new String[0]));
         if (cursor.moveToFirst()) {
             do {
                 Transaction t = new Transaction(

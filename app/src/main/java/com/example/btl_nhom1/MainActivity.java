@@ -1,6 +1,7 @@
 package com.example.btl_nhom1;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +17,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -53,6 +56,11 @@ public class MainActivity extends AppCompatActivity {
 
     private final DecimalFormat currencyFormatter = new DecimalFormat("#,### đ");
 
+    private final ActivityResultLauncher<Intent> activityLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> loadDashboardData()
+    );
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -71,9 +79,13 @@ public class MainActivity extends AppCompatActivity {
         // Bind Views
         initViews();
 
-        // Setup RecyclerView
+        // Setup RecyclerView with Click Listener
         rvRecentTransactions.setLayoutManager(new LinearLayoutManager(this));
-        transactionAdapter = new TransactionAdapter(this, new ArrayList<>());
+        transactionAdapter = new TransactionAdapter(this, new ArrayList<>(), transaction -> {
+            Intent intent = new Intent(MainActivity.this, TransactionDetailActivity.class);
+            intent.putExtra("transaction_id", transaction.getId());
+            activityLauncher.launch(intent);
+        });
         rvRecentTransactions.setAdapter(transactionAdapter);
 
         // Load Data to UI
@@ -106,7 +118,7 @@ public class MainActivity extends AppCompatActivity {
         tvTotalIncome.setText("+" + currencyFormatter.format(totalIncome));
         tvTotalExpense.setText("-" + currencyFormatter.format(totalExpense));
 
-        // 2. Budget Overview & Alert (Slide 13)
+        // 2. Budget Overview & Alert
         Budget budget = dbHelper.getMainBudget();
         if (budget != null) {
             String detailText = currencyFormatter.format(budget.getUsedAmount()) + " / " + currencyFormatter.format(budget.getLimitAmount());
@@ -171,9 +183,10 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "Chức năng Báo cáo & Biểu đồ thống kê", Toast.LENGTH_SHORT).show()
         );
 
-        btnViewAll.setOnClickListener(v ->
-                Toast.makeText(this, "Xem toàn bộ lịch sử giao dịch", Toast.LENGTH_SHORT).show()
-        );
+        btnViewAll.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, TransactionHistoryActivity.class);
+            activityLauncher.launch(intent);
+        });
     }
 
     private void showAddTransactionDialog() {
