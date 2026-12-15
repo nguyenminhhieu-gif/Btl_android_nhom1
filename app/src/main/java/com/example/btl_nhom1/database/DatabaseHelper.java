@@ -1,0 +1,383 @@
+package com.example.btl_nhom1.database;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+import com.example.btl_nhom1.model.Budget;
+import com.example.btl_nhom1.model.Category;
+import com.example.btl_nhom1.model.Transaction;
+import com.example.btl_nhom1.model.Wallet;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public class DatabaseHelper extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "QuanLyChiTieu.db";
+    private static final int DATABASE_VERSION = 1;
+
+    // Table Users
+    public static final String TABLE_USERS = "tbl_users";
+    public static final String COL_USER_ID = "id";
+    public static final String COL_USER_NAME = "username";
+    public static final String COL_USER_PASS = "password";
+    public static final String COL_USER_FULLNAME = "full_name";
+
+    // Table Wallets
+    public static final String TABLE_WALLETS = "tbl_wallets";
+    public static final String COL_WALLET_ID = "id";
+    public static final String COL_WALLET_NAME = "name";
+    public static final String COL_WALLET_BALANCE = "balance";
+    public static final String COL_WALLET_ICON = "icon";
+
+    // Table Categories
+    public static final String TABLE_CATEGORIES = "tbl_categories";
+    public static final String COL_CAT_ID = "id";
+    public static final String COL_CAT_NAME = "name";
+    public static final String COL_CAT_TYPE = "type"; // INCOME / EXPENSE
+    public static final String COL_CAT_ICON = "icon";
+
+    // Table Transactions
+    public static final String TABLE_TRANSACTIONS = "tbl_transactions";
+    public static final String COL_TRANS_ID = "id";
+    public static final String COL_TRANS_AMOUNT = "amount";
+    public static final String COL_TRANS_DATE = "date";
+    public static final String COL_TRANS_CAT_ID = "category_id";
+    public static final String COL_TRANS_WALLET_ID = "wallet_id";
+    public static final String COL_TRANS_NOTE = "note";
+    public static final String COL_TRANS_TYPE = "type"; // INCOME / EXPENSE
+
+    // Table Budgets
+    public static final String TABLE_BUDGETS = "tbl_budgets";
+    public static final String COL_BUDGET_ID = "id";
+    public static final String COL_BUDGET_CAT_ID = "category_id";
+    public static final String COL_BUDGET_LIMIT = "limit_amount";
+    public static final String COL_BUDGET_MONTH_YEAR = "month_year";
+
+    public DatabaseHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        // Create Users Table
+        String createUsersTable = "CREATE TABLE " + TABLE_USERS + " (" +
+                COL_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_USER_NAME + " TEXT UNIQUE, " +
+                COL_USER_PASS + " TEXT, " +
+                COL_USER_FULLNAME + " TEXT)";
+        db.execSQL(createUsersTable);
+
+        // Create Wallets Table
+        String createWalletsTable = "CREATE TABLE " + TABLE_WALLETS + " (" +
+                COL_WALLET_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_WALLET_NAME + " TEXT, " +
+                COL_WALLET_BALANCE + " REAL, " +
+                COL_WALLET_ICON + " TEXT)";
+        db.execSQL(createWalletsTable);
+
+        // Create Categories Table
+        String createCategoriesTable = "CREATE TABLE " + TABLE_CATEGORIES + " (" +
+                COL_CAT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_CAT_NAME + " TEXT, " +
+                COL_CAT_TYPE + " TEXT, " +
+                COL_CAT_ICON + " TEXT)";
+        db.execSQL(createCategoriesTable);
+
+        // Create Transactions Table
+        String createTransactionsTable = "CREATE TABLE " + TABLE_TRANSACTIONS + " (" +
+                COL_TRANS_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_TRANS_AMOUNT + " REAL, " +
+                COL_TRANS_DATE + " TEXT, " +
+                COL_TRANS_CAT_ID + " INTEGER, " +
+                COL_TRANS_WALLET_ID + " INTEGER, " +
+                COL_TRANS_NOTE + " TEXT, " +
+                COL_TRANS_TYPE + " TEXT)";
+        db.execSQL(createTransactionsTable);
+
+        // Create Budgets Table
+        String createBudgetsTable = "CREATE TABLE " + TABLE_BUDGETS + " (" +
+                COL_BUDGET_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_BUDGET_CAT_ID + " INTEGER, " +
+                COL_BUDGET_LIMIT + " REAL, " +
+                COL_BUDGET_MONTH_YEAR + " TEXT)";
+        db.execSQL(createBudgetsTable);
+
+        // Seed Default Data
+        seedDefaultData(db);
+    }
+
+    private void seedDefaultData(SQLiteDatabase db) {
+        // Seed Default User
+        ContentValues userVal = new ContentValues();
+        userVal.put(COL_USER_NAME, "admin");
+        userVal.put(COL_USER_PASS, "123456");
+        userVal.put(COL_USER_FULLNAME, "Nguyễn Văn A");
+        db.insert(TABLE_USERS, null, userVal);
+
+        // Seed Default Wallets
+        ContentValues w1 = new ContentValues();
+        w1.put(COL_WALLET_NAME, "Ví tiền mặt");
+        w1.put(COL_WALLET_BALANCE, 3500000);
+        w1.put(COL_WALLET_ICON, "ic_wallet");
+        db.insert(TABLE_WALLETS, null, w1);
+
+        ContentValues w2 = new ContentValues();
+        w2.put(COL_WALLET_NAME, "Tài khoản ngân hàng");
+        w2.put(COL_WALLET_BALANCE, 15000000);
+        w2.put(COL_WALLET_ICON, "ic_wallet");
+        db.insert(TABLE_WALLETS, null, w2);
+
+        // Seed Default Expense Categories
+        addCategory(db, "Ăn uống", "EXPENSE", "ic_category");
+        addCategory(db, "Đi lại", "EXPENSE", "ic_category");
+        addCategory(db, "Mua sắm", "EXPENSE", "ic_category");
+        addCategory(db, "Học tập", "EXPENSE", "ic_category");
+        addCategory(db, "Giải trí", "EXPENSE", "ic_category");
+
+        // Seed Default Income Categories
+        addCategory(db, "Lương", "INCOME", "ic_category");
+        addCategory(db, "Tiền thưởng", "INCOME", "ic_category");
+        addCategory(db, "Thu nhập khác", "INCOME", "ic_category");
+
+        // Current Date Format
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        String today = sdf.format(new Date());
+
+        // Seed Sample Transactions
+        addTransaction(db, 15000000, today, 6, 2, "Lương tháng này", "INCOME");
+        addTransaction(db, 1500000, today, 1, 1, "Ăn uống tuần đầu", "EXPENSE");
+        addTransaction(db, 300000, today, 2, 1, "Đổ xăng & gửi xe", "EXPENSE");
+        addTransaction(db, 800000, today, 3, 2, "Mua quần áo mới", "EXPENSE");
+
+        // Seed Default Budget for "Ăn uống" (Category ID: 1)
+        SimpleDateFormat monthFormat = new SimpleDateFormat("MM/yyyy", Locale.getDefault());
+        String currentMonthYear = monthFormat.format(new Date());
+
+        ContentValues b1 = new ContentValues();
+        b1.put(COL_BUDGET_CAT_ID, 1); // Ăn uống
+        b1.put(COL_BUDGET_LIMIT, 3000000);
+        b1.put(COL_BUDGET_MONTH_YEAR, currentMonthYear);
+        db.insert(TABLE_BUDGETS, null, b1);
+    }
+
+    private void addCategory(SQLiteDatabase db, String name, String type, String icon) {
+        ContentValues cv = new ContentValues();
+        cv.put(COL_CAT_NAME, name);
+        cv.put(COL_CAT_TYPE, type);
+        cv.put(COL_CAT_ICON, icon);
+        db.insert(TABLE_CATEGORIES, null, cv);
+    }
+
+    private void addTransaction(SQLiteDatabase db, double amount, String date, int catId, int walletId, String note, String type) {
+        ContentValues cv = new ContentValues();
+        cv.put(COL_TRANS_AMOUNT, amount);
+        cv.put(COL_TRANS_DATE, date);
+        cv.put(COL_TRANS_CAT_ID, catId);
+        cv.put(COL_TRANS_WALLET_ID, walletId);
+        cv.put(COL_TRANS_NOTE, note);
+        cv.put(COL_TRANS_TYPE, type);
+        db.insert(TABLE_TRANSACTIONS, null, cv);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_WALLETS);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_CATEGORIES);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_TRANSACTIONS);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_BUDGETS);
+        onCreate(db);
+    }
+
+    // --- DATABASE HELPER QUERIES FOR HOME UI ---
+
+    public double getTotalBalance() {
+        double total = 0;
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT SUM(" + COL_WALLET_BALANCE + ") FROM " + TABLE_WALLETS, null);
+        if (cursor.moveToFirst()) {
+            total = cursor.getDouble(0);
+        }
+        cursor.close();
+        return total;
+    }
+
+    public double getTotalIncomeThisMonth() {
+        double total = 0;
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT SUM(" + COL_TRANS_AMOUNT + ") FROM " + TABLE_TRANSACTIONS +
+                " WHERE " + COL_TRANS_TYPE + " = 'INCOME'";
+        Cursor cursor = db.rawQuery(query, null);
+        if (cursor.moveToFirst()) {
+            total = cursor.getDouble(0);
+        }
+        cursor.close();
+        return total;
+    }
+
+    public double getTotalExpenseThisMonth() {
+        double total = 0;
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT SUM(" + COL_TRANS_AMOUNT + ") FROM " + TABLE_TRANSACTIONS +
+                " WHERE " + COL_TRANS_TYPE + " = 'EXPENSE'";
+        Cursor cursor = db.rawQuery(query, null);
+        if (cursor.moveToFirst()) {
+            total = cursor.getDouble(0);
+        }
+        cursor.close();
+        return total;
+    }
+
+    public List<Transaction> getRecentTransactions(int limit) {
+        List<Transaction> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT t." + COL_TRANS_ID + ", t." + COL_TRANS_AMOUNT + ", t." + COL_TRANS_DATE +
+                ", t." + COL_TRANS_CAT_ID + ", c." + COL_CAT_NAME +
+                ", t." + COL_TRANS_WALLET_ID + ", w." + COL_WALLET_NAME +
+                ", t." + COL_TRANS_NOTE + ", t." + COL_TRANS_TYPE +
+                " FROM " + TABLE_TRANSACTIONS + " t " +
+                " LEFT JOIN " + TABLE_CATEGORIES + " c ON t." + COL_TRANS_CAT_ID + " = c." + COL_CAT_ID +
+                " LEFT JOIN " + TABLE_WALLETS + " w ON t." + COL_TRANS_WALLET_ID + " = w." + COL_WALLET_ID +
+                " ORDER BY t." + COL_TRANS_ID + " DESC LIMIT " + limit;
+
+        Cursor cursor = db.rawQuery(query, null);
+        if (cursor.moveToFirst()) {
+            do {
+                Transaction t = new Transaction(
+                        cursor.getInt(0),
+                        cursor.getDouble(1),
+                        cursor.getString(2),
+                        cursor.getInt(3),
+                        cursor.getString(4) != null ? cursor.getString(4) : "Chưa phân loại",
+                        cursor.getInt(5),
+                        cursor.getString(6) != null ? cursor.getString(6) : "Ví chính",
+                        cursor.getString(7),
+                        cursor.getString(8)
+                );
+                list.add(t);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
+    }
+
+    public Budget getMainBudget() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        SimpleDateFormat monthFormat = new SimpleDateFormat("MM/yyyy", Locale.getDefault());
+        String currentMonthYear = monthFormat.format(new Date());
+
+        String query = "SELECT b." + COL_BUDGET_ID + ", b." + COL_BUDGET_CAT_ID + ", c." + COL_CAT_NAME +
+                ", b." + COL_BUDGET_LIMIT + ", b." + COL_BUDGET_MONTH_YEAR +
+                " FROM " + TABLE_BUDGETS + " b " +
+                " LEFT JOIN " + TABLE_CATEGORIES + " c ON b." + COL_BUDGET_CAT_ID + " = c." + COL_CAT_ID +
+                " WHERE b." + COL_BUDGET_MONTH_YEAR + " = ? LIMIT 1";
+
+        Cursor cursor = db.rawQuery(query, new String[]{currentMonthYear});
+        Budget budget = null;
+        if (cursor.moveToFirst()) {
+            int budgetId = cursor.getInt(0);
+            int catId = cursor.getInt(1);
+            String catName = cursor.getString(2);
+            double limit = cursor.getDouble(3);
+            String my = cursor.getString(4);
+
+            // Calculate used amount for this category in current month
+            double used = getUsedAmountForCategory(catId);
+            budget = new Budget(budgetId, catId, catName, limit, used, my);
+        }
+        cursor.close();
+        return budget;
+    }
+
+    private double getUsedAmountForCategory(int categoryId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT SUM(" + COL_TRANS_AMOUNT + ") FROM " + TABLE_TRANSACTIONS +
+                " WHERE " + COL_TRANS_CAT_ID + " = ? AND " + COL_TRANS_TYPE + " = 'EXPENSE'";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(categoryId)});
+        double total = 0;
+        if (cursor.moveToFirst()) {
+            total = cursor.getDouble(0);
+        }
+        cursor.close();
+        return total;
+    }
+
+    public List<Category> getCategoriesByType(String type) {
+        List<Category> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_CATEGORIES + " WHERE " + COL_CAT_TYPE + " = ?", new String[]{type});
+        if (cursor.moveToFirst()) {
+            do {
+                Category c = new Category(
+                        cursor.getInt(0),
+                        cursor.getString(1),
+                        cursor.getString(2),
+                        cursor.getString(3)
+                );
+                list.add(c);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
+    }
+
+    public List<Wallet> getAllWallets() {
+        List<Wallet> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_WALLETS, null);
+        if (cursor.moveToFirst()) {
+            do {
+                Wallet w = new Wallet(
+                        cursor.getInt(0),
+                        cursor.getString(1),
+                        cursor.getDouble(2),
+                        cursor.getString(3)
+                );
+                list.add(w);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
+    }
+
+    public boolean insertTransaction(Transaction transaction) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put(COL_TRANS_AMOUNT, transaction.getAmount());
+            cv.put(COL_TRANS_DATE, transaction.getDate());
+            cv.put(COL_TRANS_CAT_ID, transaction.getCategoryId());
+            cv.put(COL_TRANS_WALLET_ID, transaction.getWalletId());
+            cv.put(COL_TRANS_NOTE, transaction.getNote());
+            cv.put(COL_TRANS_TYPE, transaction.getType());
+
+            long result = db.insert(TABLE_TRANSACTIONS, null, cv);
+            if (result == -1) {
+                return false;
+            }
+
+            // Update Wallet Balance
+            if ("INCOME".equals(transaction.getType())) {
+                db.execSQL("UPDATE " + TABLE_WALLETS + " SET " + COL_WALLET_BALANCE + " = " + COL_WALLET_BALANCE + " + " + transaction.getAmount() +
+                        " WHERE " + COL_WALLET_ID + " = " + transaction.getWalletId());
+            } else {
+                db.execSQL("UPDATE " + TABLE_WALLETS + " SET " + COL_WALLET_BALANCE + " = " + COL_WALLET_BALANCE + " - " + transaction.getAmount() +
+                        " WHERE " + COL_WALLET_ID + " = " + transaction.getWalletId());
+            }
+
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            db.endTransaction();
+        }
+    }
+}

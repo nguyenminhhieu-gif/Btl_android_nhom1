@@ -1,0 +1,264 @@
+package com.example.btl_nhom1;
+
+import android.app.AlertDialog;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.btl_nhom1.adapter.TransactionAdapter;
+import com.example.btl_nhom1.database.DatabaseHelper;
+import com.example.btl_nhom1.model.Budget;
+import com.example.btl_nhom1.model.Category;
+import com.example.btl_nhom1.model.Transaction;
+import com.example.btl_nhom1.model.Wallet;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public class MainActivity extends AppCompatActivity {
+
+    private DatabaseHelper dbHelper;
+
+    // UI Components
+    private TextView tvTotalBalance, tvTotalIncome, tvTotalExpense;
+    private TextView tvBudgetDetail, tvBudgetWarning;
+    private ProgressBar pbBudgetProgress;
+    private TextView tvNoTransactions;
+    private RecyclerView rvRecentTransactions;
+    private TransactionAdapter transactionAdapter;
+
+    private final DecimalFormat currencyFormatter = new DecimalFormat("#,### đ");
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_main);
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        // Initialize Database
+        dbHelper = new DatabaseHelper(this);
+
+        // Bind Views
+        initViews();
+
+        // Setup RecyclerView
+        rvRecentTransactions.setLayoutManager(new LinearLayoutManager(this));
+        transactionAdapter = new TransactionAdapter(this, new ArrayList<>());
+        rvRecentTransactions.setAdapter(transactionAdapter);
+
+        // Load Data to UI
+        loadDashboardData();
+
+        // Listeners
+        setupClickListeners();
+    }
+
+    private void initViews() {
+        tvTotalBalance = findViewById(R.id.tvTotalBalance);
+        tvTotalIncome = findViewById(R.id.tvTotalIncome);
+        tvTotalExpense = findViewById(R.id.tvTotalExpense);
+
+        tvBudgetDetail = findViewById(R.id.tvBudgetDetail);
+        tvBudgetWarning = findViewById(R.id.tvBudgetWarning);
+        pbBudgetProgress = findViewById(R.id.pbBudgetProgress);
+
+        tvNoTransactions = findViewById(R.id.tvNoTransactions);
+        rvRecentTransactions = findViewById(R.id.rvRecentTransactions);
+    }
+
+    private void loadDashboardData() {
+        // 1. Balance Overview
+        double totalBalance = dbHelper.getTotalBalance();
+        double totalIncome = dbHelper.getTotalIncomeThisMonth();
+        double totalExpense = dbHelper.getTotalExpenseThisMonth();
+
+        tvTotalBalance.setText(currencyFormatter.format(totalBalance));
+        tvTotalIncome.setText("+" + currencyFormatter.format(totalIncome));
+        tvTotalExpense.setText("-" + currencyFormatter.format(totalExpense));
+
+        // 2. Budget Overview & Alert (Slide 13)
+        Budget budget = dbHelper.getMainBudget();
+        if (budget != null) {
+            String detailText = currencyFormatter.format(budget.getUsedAmount()) + " / " + currencyFormatter.format(budget.getLimitAmount());
+            tvBudgetDetail.setText(detailText);
+
+            int progress = budget.getProgressPercentage();
+            pbBudgetProgress.setProgress(progress);
+
+            if (progress >= 100) {
+                tvBudgetWarning.setText("⚠️ CẢNH BÁO: Đã vượt 100% hạn mức danh mục " + budget.getCategoryName() + "!");
+                tvBudgetWarning.setTextColor(ContextCompat.getColor(this, R.color.expense_red));
+                pbBudgetProgress.setProgressTintList(ContextCompat.getColorStateList(this, R.color.expense_red));
+            } else if (progress >= 80) {
+                tvBudgetWarning.setText("⚠️ CẢNH BÁO: Đã dùng " + progress + "% hạn mức danh mục " + budget.getCategoryName() + "!");
+                tvBudgetWarning.setTextColor(ContextCompat.getColor(this, R.color.warning_orange));
+                pbBudgetProgress.setProgressTintList(ContextCompat.getColorStateList(this, R.color.warning_orange));
+            } else {
+                tvBudgetWarning.setText("Đã sử dụng " + progress + "% hạn mức danh mục " + budget.getCategoryName());
+                tvBudgetWarning.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+                pbBudgetProgress.setProgressTintList(ContextCompat.getColorStateList(this, R.color.primary));
+            }
+        } else {
+            tvBudgetDetail.setText("Chưa thiết lập");
+            pbBudgetProgress.setProgress(0);
+            tvBudgetWarning.setText("Hãy tạo ngân sách để kiểm soát chi tiêu");
+        }
+
+        // 3. Recent Transactions
+        List<Transaction> transactions = dbHelper.getRecentTransactions(10);
+        if (transactions.isEmpty()) {
+            tvNoTransactions.setVisibility(View.VISIBLE);
+            rvRecentTransactions.setVisibility(View.GONE);
+        } else {
+            tvNoTransactions.setVisibility(View.GONE);
+            rvRecentTransactions.setVisibility(View.VISIBLE);
+            transactionAdapter.updateData(transactions);
+        }
+    }
+
+    private void setupClickListeners() {
+        LinearLayout btnQuickAdd = findViewById(R.id.btnQuickAdd);
+        LinearLayout btnQuickWallets = findViewById(R.id.btnQuickWallets);
+        LinearLayout btnQuickBudgets = findViewById(R.id.btnQuickBudgets);
+        LinearLayout btnQuickReports = findViewById(R.id.btnQuickReports);
+        TextView btnViewAll = findViewById(R.id.btnViewAll);
+        FloatingActionButton fabAdd = findViewById(R.id.fabAddTransaction);
+
+        View.OnClickListener addListener = v -> showAddTransactionDialog();
+
+        btnQuickAdd.setOnClickListener(addListener);
+        fabAdd.setOnClickListener(addListener);
+
+        btnQuickWallets.setOnClickListener(v ->
+                Toast.makeText(this, "Quản lý ví cá nhân: Đã có " + dbHelper.getAllWallets().size() + " ví trong CSDL", Toast.LENGTH_SHORT).show()
+        );
+
+        btnQuickBudgets.setOnClickListener(v ->
+                Toast.makeText(this, "Chức năng Quản lý Ngân sách & Hạn mức", Toast.LENGTH_SHORT).show()
+        );
+
+        btnQuickReports.setOnClickListener(v ->
+                Toast.makeText(this, "Chức năng Báo cáo & Biểu đồ thống kê", Toast.LENGTH_SHORT).show()
+        );
+
+        btnViewAll.setOnClickListener(v ->
+                Toast.makeText(this, "Xem toàn bộ lịch sử giao dịch", Toast.LENGTH_SHORT).show()
+        );
+    }
+
+    private void showAddTransactionDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_transaction, null);
+        builder.setView(view);
+
+        RadioGroup rgType = view.findViewById(R.id.rgTransactionType);
+        RadioButton rbExpense = view.findViewById(R.id.rbExpense);
+        EditText etAmount = view.findViewById(R.id.etAmount);
+        Spinner spCategory = view.findViewById(R.id.spCategory);
+        Spinner spWallet = view.findViewById(R.id.spWallet);
+        EditText etNote = view.findViewById(R.id.etNote);
+        Button btnCancel = view.findViewById(R.id.btnCancel);
+        Button btnSave = view.findViewById(R.id.btnSave);
+
+        AlertDialog dialog = builder.create();
+
+        // Setup Wallets Spinner
+        List<Wallet> wallets = dbHelper.getAllWallets();
+        List<String> walletNames = new ArrayList<>();
+        for (Wallet w : wallets) {
+            walletNames.add(w.getName() + " (" + currencyFormatter.format(w.getBalance()) + ")");
+        }
+        ArrayAdapter<String> walletAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, walletNames);
+        walletAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spWallet.setAdapter(walletAdapter);
+
+        // Helper method to load categories based on type
+        final List<Category>[] currentCategories = new List[]{new ArrayList<>()};
+        Runnable updateCategories = () -> {
+            String selectedType = rbExpense.isChecked() ? "EXPENSE" : "INCOME";
+            currentCategories[0] = dbHelper.getCategoriesByType(selectedType);
+            List<String> catNames = new ArrayList<>();
+            for (Category c : currentCategories[0]) {
+                catNames.add(c.getName());
+            }
+            ArrayAdapter<String> catAdapter = new ArrayAdapter<>(MainActivity.this, android.R.layout.simple_spinner_item, catNames);
+            catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            spCategory.setAdapter(catAdapter);
+        };
+
+        updateCategories.run();
+        rgType.setOnCheckedChangeListener((group, checkedId) -> updateCategories.run());
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        btnSave.setOnClickListener(v -> {
+            String amountStr = etAmount.getText().toString().trim();
+            if (amountStr.isEmpty()) {
+                etAmount.setError("Vui lòng nhập số tiền!");
+                return;
+            }
+
+            double amount = Double.parseDouble(amountStr);
+            if (amount <= 0) {
+                etAmount.setError("Số tiền phải lớn hơn 0!");
+                return;
+            }
+
+            if (currentCategories[0].isEmpty() || wallets.isEmpty()) {
+                Toast.makeText(MainActivity.this, "Thiếu dữ liệu danh mục hoặc ví!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Category selectedCategory = currentCategories[0].get(spCategory.getSelectedItemPosition());
+            Wallet selectedWallet = wallets.get(spWallet.getSelectedItemPosition());
+            String note = etNote.getText().toString().trim();
+            String type = rbExpense.isChecked() ? "EXPENSE" : "INCOME";
+
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+            String today = sdf.format(new Date());
+
+            Transaction t = new Transaction(amount, today, selectedCategory.getId(), selectedWallet.getId(), note, type);
+            boolean success = dbHelper.insertTransaction(t);
+
+            if (success) {
+                Toast.makeText(MainActivity.this, "Đã thêm giao dịch thành công!", Toast.LENGTH_SHORT).show();
+                loadDashboardData();
+                dialog.dismiss();
+            } else {
+                Toast.makeText(MainActivity.this, "Lỗi khi lưu giao dịch!", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        dialog.show();
+    }
+}
