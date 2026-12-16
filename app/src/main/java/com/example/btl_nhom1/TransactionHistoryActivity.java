@@ -25,6 +25,7 @@ import com.example.btl_nhom1.model.Category;
 import com.example.btl_nhom1.model.Transaction;
 import com.example.btl_nhom1.model.Wallet;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,7 +37,8 @@ public class TransactionHistoryActivity extends AppCompatActivity {
     private EditText etSearchKeyword;
     private RadioGroup rgTimeFilter;
     private Spinner spFilterWallet, spFilterCategory;
-    private TextView tvNoHistory;
+    private TextView tvNoHistory, tvHistoryIncome, tvHistoryExpense;
+    private final DecimalFormat currencyFormatter = new DecimalFormat("#,##0 đ");
     private RecyclerView rvHistoryTransactions;
     private TransactionAdapter adapter;
 
@@ -79,6 +81,8 @@ public class TransactionHistoryActivity extends AppCompatActivity {
         spFilterWallet = findViewById(R.id.spFilterWallet);
         spFilterCategory = findViewById(R.id.spFilterCategory);
         tvNoHistory = findViewById(R.id.tvNoHistory);
+        tvHistoryIncome = findViewById(R.id.tvHistoryIncome);
+        tvHistoryExpense = findViewById(R.id.tvHistoryExpense);
         rvHistoryTransactions = findViewById(R.id.rvHistoryTransactions);
 
         rvHistoryTransactions.setLayoutManager(new LinearLayoutManager(this));
@@ -87,6 +91,7 @@ public class TransactionHistoryActivity extends AppCompatActivity {
             intent.putExtra("transaction_id", transaction.getId());
             detailLauncher.launch(intent);
         });
+        adapter.setShowDateHeaders(true); // nhóm theo ngày, mới nhất ở trên
         rvHistoryTransactions.setAdapter(adapter);
     }
 
@@ -188,6 +193,15 @@ public class TransactionHistoryActivity extends AppCompatActivity {
                 selectedCategoryId,
                 selectedWalletId
         );
+
+        // Tổng thu / tổng chi của kết quả đang lọc
+        double income = 0, expense = 0;
+        for (Transaction t : transactions) {
+            if ("INCOME".equals(t.getType())) income += t.getAmount();
+            else expense += t.getAmount();
+        }
+        tvHistoryIncome.setText("Thu: +" + currencyFormatter.format(income));
+        tvHistoryExpense.setText("Chi: -" + currencyFormatter.format(expense));
 
         if (transactions.isEmpty()) {
             tvNoHistory.setVisibility(View.VISIBLE);

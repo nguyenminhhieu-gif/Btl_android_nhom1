@@ -23,6 +23,11 @@
         </activity>
 
         <activity
+            android:name=".AddTransactionActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".TransactionDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

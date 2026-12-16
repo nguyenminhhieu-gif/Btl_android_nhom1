@@ -44,7 +44,8 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -133,6 +134,36 @@
                     android:background="@drawable/bg_quick_action" />
             </LinearLayout>
 
+            <!-- Tổng thu / tổng chi của danh sách đang hiển thị -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvHistoryIncome"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/income_green"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="Thu: +15.000.000 đ" />
+
+                <TextView
+                    android:id="@+id/tvHistoryExpense"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:textColor="@color/expense_red"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="Chi: -2.600.000 đ" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/tvNoHistory"
                 android:layout_width="match_parent"
@@ -146,7 +177,8 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvHistoryTransactions"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
         </LinearLayout>
     </LinearLayout>

@@ -245,7 +245,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 " FROM " + TABLE_TRANSACTIONS + " t " +
                 " LEFT JOIN " + TABLE_CATEGORIES + " c ON t." + COL_TRANS_CAT_ID + " = c." + COL_CAT_ID +
                 " LEFT JOIN " + TABLE_WALLETS + " w ON t." + COL_TRANS_WALLET_ID + " = w." + COL_WALLET_ID +
-                " ORDER BY t." + COL_TRANS_ID + " DESC LIMIT " + limit;
+                " ORDER BY t." + COL_TRANS_DATE + " DESC, t." + COL_TRANS_ID + " DESC LIMIT " + limit;
 
         Cursor cursor = db.rawQuery(query, null);
         if (cursor.moveToFirst()) {
@@ -413,8 +413,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         } else if ("THIS_WEEK".equalsIgnoreCase(timeFilter)) {
             cal.set(Calendar.DAY_OF_WEEK, cal.getFirstDayOfWeek());
             String weekStart = sdf.format(cal.getTime());
-            query.append(" AND t.").append(COL_TRANS_DATE).append(" >= ?");
+            cal.add(Calendar.DAY_OF_MONTH, 6);
+            String weekEnd = sdf.format(cal.getTime());
+            query.append(" AND t.").append(COL_TRANS_DATE).append(" BETWEEN ? AND ?");
             selectionArgs.add(weekStart);
+            selectionArgs.add(weekEnd);
         } else if ("THIS_MONTH".equalsIgnoreCase(timeFilter)) {
             SimpleDateFormat monthSdf = new SimpleDateFormat("yyyy-MM", Locale.getDefault());
             String thisMonth = monthSdf.format(cal.getTime());
@@ -422,7 +425,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             selectionArgs.add(thisMonth + "%");
         }
 
-        query.append(" ORDER BY t.").append(COL_TRANS_ID).append(" DESC");
+        query.append(" ORDER BY t.").append(COL_TRANS_DATE).append(" DESC, t.").append(COL_TRANS_ID).append(" DESC");
 
         Cursor cursor = db.rawQuery(query.toString(), selectionArgs.toArray(new String[0]));
         if (cursor.moveToFirst()) {
