@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F7FA">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <Button
+                android:id="@+id/btnBackStats"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="← Quay lại"
+                android:textSize="13sp"
+                android:backgroundTint="#E2E8F0"
+                android:textColor="#1E293B"/>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Thống kê &amp; Biểu đồ"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#1E293B"
+                android:gravity="center"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:background="@android:color/white"
+            android:padding="10dp"
+            android:layout_marginBottom="14dp">
+
+            <Button
+                android:id="@+id/btnPrevMonthStats"
+                android:layout_width="48dp"
+                android:layout_height="40dp"
+                android:text="&lt;" />
+
+            <TextView
+                android:id="@+id/tvCurrentMonthStats"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Tháng 12/2026"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:textColor="#0F172A"/>
+
+            <Button
+                android:id="@+id/btnNextMonthStats"
+                android:layout_width="48dp"
+                android:layout_height="40dp"
+                android:text="&gt;" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@android:color/white"
+                android:padding="14dp"
+                android:layout_marginEnd="6dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tổng Thu Nhập"
+                    android:textSize="13sp"
+                    android:textColor="#64748B"/>
+
+                <TextView
+                    android:id="@+id/tvStatTotalIncome"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0 đ"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#16A34A"
+                    android:layout_marginTop="4dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@android:color/white"
+                android:padding="14dp"
+                android:layout_marginStart="6dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tổng Chi Tiêu"
+                    android:textSize="13sp"
+                    android:textColor="#64748B"/>
+
+                <TextView
+                    android:id="@+id/tvStatTotalExpense"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0 đ"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#DC2626"
+                    android:layout_marginTop="4dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@android:color/white"
+            android:padding="14dp"
+            android:layout_marginBottom="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Biểu đồ so sánh Thu nhập &amp; Chi tiêu"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:textColor="#1E293B"
+                android:layout_marginBottom="10dp"/>
+
+            <TextView
+                android:id="@+id/tvBalanceDiff"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Chênh lệch: 0 đ"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#2563EB"
+                android:layout_marginBottom="10dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thu nhập"
+                android:textSize="12sp"
+                android:textColor="#16A34A"/>
+
+            <ProgressBar
+                android:id="@+id/pbChartIncome"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="#16A34A"
+                android:layout_marginBottom="8dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Chi tiêu"
+                android:textSize="12sp"
+                android:textColor="#DC2626"/>
+
+            <ProgressBar
+                android:id="@+id/pbChartExpense"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="#DC2626"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@android:color/white"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Biểu đồ tỷ trọng chi tiêu theo danh mục"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:textColor="#1E293B"
+                android:layout_marginBottom="10dp"/>
+
+            <TextView
+                android:id="@+id/tvNoExpenseChart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Chưa có dữ liệu chi tiêu trong tháng này."
+                android:textColor="#64748B"
+                android:gravity="center"
+                android:padding="16dp"
+                android:visibility="gone"/>
+
+            <LinearLayout
+                android:id="@+id/layoutCategoryChartContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
