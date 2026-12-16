@@ -172,7 +172,7 @@ public class MainActivity extends AppCompatActivity {
         fabAdd.setOnClickListener(addListener);
 
         btnQuickWallets.setOnClickListener(v ->
-                Toast.makeText(this, "Quản lý ví cá nhân: Đã có " + dbHelper.getAllWallets().size() + " ví trong CSDL", Toast.LENGTH_SHORT).show()
+                activityLauncher.launch(new Intent(MainActivity.this, WalletActivity.class))
         );
 
         btnQuickBudgets.setOnClickListener(v ->
