@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F5F7FA"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="16dp">
+
+        <Button
+            android:id="@+id/btnBackBudget"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="← Quay lại"
+            android:textSize="13sp"
+            android:backgroundTint="#E2E8F0"
+            android:textColor="#1E293B"/>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Ngân sách &amp; Hạn mức"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#1E293B"
+            android:gravity="center"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:background="@android:color/white"
+        android:padding="10dp"
+        android:layout_marginBottom="12dp">
+
+        <Button
+            android:id="@+id/btnPrevMonthBudget"
+            android:layout_width="48dp"
+            android:layout_height="40dp"
+            android:text="&lt;" />
+
+        <TextView
+            android:id="@+id/tvCurrentMonthBudget"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Tháng 12/2026"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="#0F172A"/>
+
+        <Button
+            android:id="@+id/btnNextMonthBudget"
+            android:layout_width="48dp"
+            android:layout_height="40dp"
+            android:text="&gt;" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@android:color/white"
+        android:padding="14dp"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Thiết lập / Cập nhật hạn mức chi tiêu"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:textColor="#1E293B"
+            android:layout_marginBottom="8dp"/>
+
+        <Spinner
+            android:id="@+id/spBudgetCategory"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginBottom="8dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etBudgetLimit"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:hint="Nhập số tiền hạn mức (VNĐ)"
+                android:inputType="numberDecimal"
+                android:paddingHorizontal="12dp"
+                android:background="@android:drawable/edit_text"/>
+
+            <Button
+                android:id="@+id/btnSaveBudget"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:layout_marginStart="8dp"
+                android:text="Lưu hạn mức"
+                android:backgroundTint="#2563EB"
+                android:textColor="@android:color/white"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Theo dõi tiến độ &amp; Cảnh báo"
+        android:textStyle="bold"
+        android:textSize="15sp"
+        android:textColor="#1E293B"
+        android:layout_marginBottom="8dp"/>
+
+    <TextView
+        android:id="@+id/tvEmptyBudget"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Chưa có hạn mức nào cho tháng này."
+        android:gravity="center"
+        android:padding="24dp"
+        android:textColor="#64748B"
+        android:visibility="gone"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvBudgets"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+</LinearLayout>
