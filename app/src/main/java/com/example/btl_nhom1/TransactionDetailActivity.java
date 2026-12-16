@@ -135,7 +135,8 @@ public class TransactionDetailActivity extends AppCompatActivity {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_transaction, null);
         builder.setView(view);
 
-        TextView tvTitle = view.findViewById(R.id.main).findViewWithTag("title");
+        TextView tvTitle = view.findViewById(R.id.tvTransactionDialogTitle);
+        tvTitle.setText("Sửa giao dịch");
         RadioGroup rgType = view.findViewById(R.id.rgTransactionType);
         RadioButton rbExpense = view.findViewById(R.id.rbExpense);
         RadioButton rbIncome = view.findViewById(R.id.rbIncome);

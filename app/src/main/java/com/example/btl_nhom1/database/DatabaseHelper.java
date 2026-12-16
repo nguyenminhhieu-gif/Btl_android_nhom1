@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.example.btl_nhom1.WalletStore;
 import com.example.btl_nhom1.model.Budget;
 import com.example.btl_nhom1.model.Category;
 import com.example.btl_nhom1.model.Transaction;
@@ -21,7 +22,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "QuanLyChiTieu.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     // Table Users
     public static final String TABLE_USERS = "tbl_users";
@@ -112,6 +113,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         // Seed Default Data
         seedDefaultData(db);
+        WalletStore.createSchema(db);
     }
 
     private void seedDefaultData(SQLiteDatabase db) {
@@ -189,12 +191,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_WALLETS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_CATEGORIES);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_TRANSACTIONS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_BUDGETS);
-        onCreate(db);
+        // Không xóa dữ liệu cũ khi cài bản có chức năng ví và danh mục.
+        if (oldVersion < 2) WalletStore.createSchema(db);
     }
 
     // --- DATABASE HELPER QUERIES FOR HOME UI ---
