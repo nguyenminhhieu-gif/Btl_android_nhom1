@@ -175,13 +175,15 @@ public class MainActivity extends AppCompatActivity {
                 activityLauncher.launch(new Intent(MainActivity.this, WalletActivity.class))
         );
 
-        btnQuickBudgets.setOnClickListener(v ->
-                Toast.makeText(this, "Chức năng Quản lý Ngân sách & Hạn mức", Toast.LENGTH_SHORT).show()
-        );
+        btnQuickBudgets.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, BudgetActivity.class);
+            activityLauncher.launch(intent);
+        });
 
-        btnQuickReports.setOnClickListener(v ->
-                Toast.makeText(this, "Chức năng Báo cáo & Biểu đồ thống kê", Toast.LENGTH_SHORT).show()
-        );
+        btnQuickReports.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, StatisticsActivity.class);
+            activityLauncher.launch(intent);
+        });
 
         btnViewAll.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, TransactionHistoryActivity.class);

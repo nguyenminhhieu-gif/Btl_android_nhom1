@@ -580,4 +580,106 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.endTransaction();
         }
     }
+    // ================= CODE CỦA Quang: NGÂN SÁCH & THỐNG KÊ =================
+
+    public List<Budget> getBudgetsByMonth(String monthYear) {
+        List<Budget> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT b." + COL_BUDGET_ID + ", b." + COL_BUDGET_CAT_ID + ", c." + COL_CAT_NAME +
+                ", b." + COL_BUDGET_LIMIT + ", b." + COL_BUDGET_MONTH_YEAR +
+                " FROM " + TABLE_BUDGETS + " b " +
+                " LEFT JOIN " + TABLE_CATEGORIES + " c ON b." + COL_BUDGET_CAT_ID + " = c." + COL_CAT_ID +
+                " WHERE b." + COL_BUDGET_MONTH_YEAR + " = ?" +
+                " ORDER BY b." + COL_BUDGET_ID + " DESC";
+
+        Cursor cursor = db.rawQuery(query, new String[]{monthYear});
+        if (cursor.moveToFirst()) {
+            do {
+                int budgetId = cursor.getInt(0);
+                int catId = cursor.getInt(1);
+                String catName = cursor.getString(2) != null ? cursor.getString(2) : "Danh mục khác";
+                double limit = cursor.getDouble(3);
+                String my = cursor.getString(4);
+
+                double used = getUsedAmountByCategoryAndMonth(catId, monthYear);
+                list.add(new Budget(budgetId, catId, catName, limit, used, my));
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
+    }
+
+    public double getUsedAmountByCategoryAndMonth(int categoryId, String monthYear) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String[] parts = monthYear.split("/");
+        String dbMonthPrefix = parts.length == 2 ? (parts[1] + "-" + parts[0]) : "";
+
+        String query = "SELECT SUM(" + COL_TRANS_AMOUNT + ") FROM " + TABLE_TRANSACTIONS +
+                " WHERE " + COL_TRANS_CAT_ID + " = ? AND " + COL_TRANS_TYPE + " = 'EXPENSE'" +
+                " AND " + COL_TRANS_DATE + " LIKE ?";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(categoryId), dbMonthPrefix + "%"});
+        double total = 0;
+        if (cursor.moveToFirst()) {
+            total = cursor.getDouble(0);
+        }
+        cursor.close();
+        return total;
+    }
+
+    public boolean deleteBudget(int budgetId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        return db.delete(TABLE_BUDGETS, COL_BUDGET_ID + " = ?", new String[]{String.valueOf(budgetId)}) > 0;
+    }
+
+    public double getTotalByTypeAndMonth(String type, String monthYear) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String[] parts = monthYear.split("/");
+        String dbMonthPrefix = parts.length == 2 ? (parts[1] + "-" + parts[0]) : "";
+
+        String query = "SELECT SUM(" + COL_TRANS_AMOUNT + ") FROM " + TABLE_TRANSACTIONS +
+                " WHERE " + COL_TRANS_TYPE + " = ? AND " + COL_TRANS_DATE + " LIKE ?";
+        Cursor cursor = db.rawQuery(query, new String[]{type, dbMonthPrefix + "%"});
+        double total = 0;
+        if (cursor.moveToFirst()) {
+            total = cursor.getDouble(0);
+        }
+        cursor.close();
+        return total;
+    }
+
+    public List<CategoryStat> getExpenseStatsByCategory(String monthYear) {
+        List<CategoryStat> stats = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String[] parts = monthYear.split("/");
+        String dbMonthPrefix = parts.length == 2 ? (parts[1] + "-" + parts[0]) : "";
+
+        String query = "SELECT c." + COL_CAT_NAME + ", SUM(t." + COL_TRANS_AMOUNT + ") as total_amount " +
+                " FROM " + TABLE_TRANSACTIONS + " t " +
+                " LEFT JOIN " + TABLE_CATEGORIES + " c ON t." + COL_TRANS_CAT_ID + " = c." + COL_CAT_ID +
+                " WHERE t." + COL_TRANS_TYPE + " = 'EXPENSE' AND t." + COL_TRANS_DATE + " LIKE ? " +
+                " GROUP BY t." + COL_TRANS_CAT_ID +
+                " ORDER BY total_amount DESC";
+
+        Cursor cursor = db.rawQuery(query, new String[]{dbMonthPrefix + "%"});
+        if (cursor.moveToFirst()) {
+            do {
+                String name = cursor.getString(0) != null ? cursor.getString(0) : "Khác";
+                double amount = cursor.getDouble(1);
+                stats.add(new CategoryStat(name, amount));
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return stats;
+    }
+
+    public static class CategoryStat {
+        public String categoryName;
+        public double totalAmount;
+
+        public CategoryStat(String categoryName, double totalAmount) {
+            this.categoryName = categoryName;
+            this.totalAmount = totalAmount;
+        }
+    }
 }
