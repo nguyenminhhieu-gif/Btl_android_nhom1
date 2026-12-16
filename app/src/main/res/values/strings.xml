@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Quản Lý Chi Tiêu</string>
+    <string name="home_title">Trang Chủ</string>
+    <string name="greeting">Xin chào, Nguyễn Văn A!</string>
+    <string name="total_balance">TỔNG SỐ DƯ</string>
+    <string name="income">Thu nhập</string>
+    <string name="expense">Chi tiêu</string>
+    <string name="quick_actions">Chức năng chính</string>
+    <string name="action_add">Thêm thu chi</string>
+    <string name="action_wallets">Ví của tôi</string>
+    <string name="action_budgets">Ngân sách</string>
+    <string name="action_reports">Báo cáo</string>
+    <string name="budget_overview">Ngân sách tháng này</string>
+    <string name="recent_transactions">Giao dịch gần đây</string>
+    <string name="view_all">Xem tất cả</string>
+    <string name="no_transactions">Chưa có giao dịch nào</string>
+</resources>

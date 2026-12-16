@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/tv4_entry"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="12dp">
+
+    <ImageView
+        android:id="@+id/tv4Icon"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/tv4_round"
+        android:importantForAccessibility="no"
+        android:padding="8dp"
+        tools:src="@drawable/ic_wallet" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/tv4Name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/tv4_text"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="Ví tiền mặt" />
+        <TextView
+            android:id="@+id/tv4Amount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/primary_dark"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="3.500.000 đ" />
+        <TextView
+            android:id="@+id/tv4Detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/tv4_gray"
+            android:textSize="13sp"
+            tools:text="Ban đầu  5.300.000 đ" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/tv4Edit"
+        style="@style/Tv4IconButton"
+        android:contentDescription="Chỉnh sửa"
+        android:src="@drawable/tv4_edit" />
+    <ImageButton
+        android:id="@+id/tv4Delete"
+        style="@style/Tv4IconButton"
+        android:contentDescription="Xóa danh mục"
+        android:src="@drawable/tv4_delete" />
+</LinearLayout>

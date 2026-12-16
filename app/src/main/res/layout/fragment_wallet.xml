@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tv4_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp">
+
+        <ImageButton
+            android:id="@+id/tv4Back"
+            style="@style/Tv4IconButton"
+            android:contentDescription="Quay lại trang chủ"
+            android:src="@drawable/tv4_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="Ví và danh mục"
+            android:textColor="@color/tv4_text"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <RadioGroup
+        android:id="@+id/tv4Tabs"
+        style="@style/Tv4Switch"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:checkedButton="@id/tv4WalletTab">
+        <RadioButton
+            android:id="@+id/tv4WalletTab"
+            style="@style/Tv4Tab"
+            android:text="Ví cá nhân" />
+        <RadioButton
+            android:id="@+id/tv4CategoryTab"
+            style="@style/Tv4Tab"
+            android:text="Danh mục" />
+    </RadioGroup>
+
+    <ScrollView
+        android:id="@+id/tv4Scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <RadioGroup
+                android:id="@+id/tv4Types"
+                style="@style/Tv4Switch"
+                android:layout_marginBottom="12dp"
+                android:checkedButton="@id/tv4Expense"
+                android:visibility="gone">
+                <RadioButton
+                    android:id="@+id/tv4Expense"
+                    style="@style/Tv4Tab"
+                    android:text="Chi tiêu"
+                    android:textColor="@color/tv4_red" />
+                <RadioButton
+                    android:id="@+id/tv4Income"
+                    style="@style/Tv4Tab"
+                    android:text="Thu nhập"
+                    android:textColor="@color/tv4_green" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/tv4_balance"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/tv4Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#E2EDFF"
+                    android:textSize="15sp"
+                    tools:text="Tổng số dư các ví" />
+
+                <TextView
+                    android:id="@+id/tv4Total"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:gravity="start"
+                    android:textColor="#FFFFFF"
+                    android:textSize="29sp"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="29sp"
+                    app:autoSizeMinTextSize="14sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
+                    android:maxLines="1"
+                    tools:text="18.500.000 đ" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tv4Transfer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:minHeight="48dp"
+                    android:text="Chuyển giữa các ví"
+                    android:textAllCaps="false"
+                    android:textColor="@color/primary_dark"
+                    app:backgroundTint="@color/white"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tv4Title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/tv4_text"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    tools:text="Ví của tôi" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tv4Add"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    app:backgroundTint="@color/primary_dark"
+                    app:cornerRadius="12dp"
+                    tools:text="＋ Thêm ví" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv4Empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="22dp"
+                android:textColor="@color/tv4_gray"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/tv4Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
