@@ -1,6 +1,5 @@
 package com.example.btl_nhom1;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -25,12 +24,12 @@ public class RegisterActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
 
-        etFullName = findViewById(R.id.etFullName);
-        etUsername = findViewById(R.id.etUsername);
-        etPassword = findViewById(R.id.etPassword);
-        etConfirmPassword = findViewById(R.id.etConfirmPassword);
-        btnRegister = findViewById(R.id.btnRegister);
-        tvLoginLink = findViewById(R.id.tvLoginLink);
+        etFullName = findViewById(R.id.oNhapHoTen);
+        etUsername = findViewById(R.id.oNhapTenDangNhap);
+        etPassword = findViewById(R.id.oNhapMatKhau);
+        etConfirmPassword = findViewById(R.id.oNhapXacNhanMatKhau);
+        btnRegister = findViewById(R.id.nutDangKy);
+        tvLoginLink = findViewById(R.id.nhanDangNhapQuayLai);
 
         btnRegister.setOnClickListener(v -> {
             String fullName = etFullName.getText().toString().trim();

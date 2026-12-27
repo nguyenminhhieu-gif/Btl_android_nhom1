@@ -83,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
         khoiTaoGiaoDien();
 
         // User Greeting & Profile Setup
-        TextView tvGreeting = findViewById(R.id.tvGreeting);
+        TextView tvGreeting = findViewById(R.id.nhanLoiChao);
         View.OnClickListener openProfileListener = v -> {
             Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
             activityLauncher.launch(intent);
@@ -91,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
 
         tvGreeting.setOnClickListener(openProfileListener);
 
-        android.widget.ImageView ivProfile = findViewById(R.id.ivProfile);
+        android.widget.ImageView ivProfile = findViewById(R.id.anhDaiDienProfile);
         ivProfile.setOnClickListener(openProfileListener);
 
         // Setup RecyclerView with Click Listener
@@ -111,13 +111,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void khoiTaoGiaoDien() {
-        tvTotalBalance = findViewById(R.id.tvTotalBalance);
-        tvTotalIncome = findViewById(R.id.tvTotalIncome);
-        tvTotalExpense = findViewById(R.id.tvTotalExpense);
+        tvTotalBalance = findViewById(R.id.nhanTongSoDu);
+        tvTotalIncome = findViewById(R.id.nhanTongThuNhap);
+        tvTotalExpense = findViewById(R.id.nhanTongChiTieu);
 
-        tvNoMainBudgets = findViewById(R.id.tvNoMainBudgets);
-        btnManageBudgets = findViewById(R.id.btnManageBudgets);
-        rvHomeBudgets = findViewById(R.id.rvHomeBudgets);
+        tvNoMainBudgets = findViewById(R.id.nhanChuaCoHanMucTrangChu);
+        btnManageBudgets = findViewById(R.id.nutQuanLyHanMuc);
+        rvHomeBudgets = findViewById(R.id.danhSachHanMucTrangChu);
 
         if (btnManageBudgets != null) {
             btnManageBudgets.setOnClickListener(v -> {
@@ -135,12 +135,12 @@ public class MainActivity extends AppCompatActivity {
             rvHomeBudgets.setAdapter(homeBudgetAdapter);
         }
 
-        tvNoTransactions = findViewById(R.id.tvNoTransactions);
-        rvRecentTransactions = findViewById(R.id.rvRecentTransactions);
+        tvNoTransactions = findViewById(R.id.nhanChuaCoGiaoDich);
+        rvRecentTransactions = findViewById(R.id.danhSachGiaoDichGanDay);
     }
 
     private void taiDuLieuTrangChu() {
-        TextView tvGreeting = findViewById(R.id.tvGreeting);
+        TextView tvGreeting = findViewById(R.id.nhanLoiChao);
         if (tvGreeting != null) {
             String username = getIntent().getStringExtra("username");
             if (username == null) {
@@ -189,12 +189,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void thietLapCacSuKienLangNghe() {
-        LinearLayout btnQuickAdd = findViewById(R.id.btnQuickAdd);
-        LinearLayout btnQuickWallets = findViewById(R.id.btnQuickWallets);
-        LinearLayout btnQuickBudgets = findViewById(R.id.btnQuickBudgets);
-        LinearLayout btnQuickReports = findViewById(R.id.btnQuickReports);
-        TextView btnViewAll = findViewById(R.id.btnViewAll);
-        FloatingActionButton fabAdd = findViewById(R.id.fabAddTransaction);
+        LinearLayout btnQuickAdd = findViewById(R.id.nutThaoTacThemGiaoDich);
+        LinearLayout btnQuickWallets = findViewById(R.id.nutThaoTacVi);
+        LinearLayout btnQuickBudgets = findViewById(R.id.nutThaoTacNgansach);
+        LinearLayout btnQuickReports = findViewById(R.id.nutThaoTacThongKe);
+        TextView btnViewAll = findViewById(R.id.nutXemTatCaGiaoDich);
+        FloatingActionButton fabAdd = findViewById(R.id.nutFabThemGiaoDich);
 
         View.OnClickListener addListener = v -> hienThiHopChoThemGiaoDichNhanh();
 

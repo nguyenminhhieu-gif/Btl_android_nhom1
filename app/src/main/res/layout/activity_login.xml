@@ -98,7 +98,7 @@
                     app:startIconTint="#2563EB">
 
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etUsername"
+                        android:id="@+id/oNhapTenDangNhap"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Tên đăng nhập (ví dụ: admin)"
@@ -127,7 +127,7 @@
                     app:startIconTint="#2563EB">
 
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etPassword"
+                        android:id="@+id/oNhapMatKhau"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Mật khẩu (ví dụ: 123456)"
@@ -140,7 +140,7 @@
 
                 <!-- Login Button -->
                 <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btnLogin"
+                    android:id="@+id/nutDangNhap"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:background="@drawable/bg_btn_primary"
@@ -165,7 +165,7 @@
                         android:textSize="14sp" />
 
                     <TextView
-                        android:id="@+id/tvRegisterLink"
+                        android:id="@+id/nhanDangKyNgay"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Đăng ký ngay"
@@ -176,7 +176,7 @@
 
                 <!-- Quick Fill Admin -->
                 <TextView
-                    android:id="@+id/tvQuickAdmin"
+                    android:id="@+id/nhanDangNhapNhanhAdmin"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"

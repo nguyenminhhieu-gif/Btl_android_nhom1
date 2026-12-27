@@ -33,7 +33,7 @@
                     android:orientation="vertical">
 
                     <TextView
-                        android:id="@+id/tvGreeting"
+                        android:id="@+id/nhanLoiChao"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/greeting"
@@ -50,7 +50,7 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:id="@+id/ivProfile"
+                    android:id="@+id/anhDaiDienProfile"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_alignParentEnd="true"
@@ -87,7 +87,7 @@
                         android:letterSpacing="0.1" />
 
                     <TextView
-                        android:id="@+id/tvTotalBalance"
+                        android:id="@+id/nhanTongSoDu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -140,7 +140,7 @@
                                     android:textSize="12sp" />
 
                                 <TextView
-                                    android:id="@+id/tvTotalIncome"
+                                    android:id="@+id/nhanTongThuNhap"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:textColor="#81C784"
@@ -180,7 +180,7 @@
                                     android:textSize="12sp" />
 
                                 <TextView
-                                    android:id="@+id/tvTotalExpense"
+                                    android:id="@+id/nhanTongChiTieu"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:textColor="#E57373"
@@ -214,7 +214,7 @@
 
                 <!-- Action 1: Add Transaction -->
                 <LinearLayout
-                    android:id="@+id/btnQuickAdd"
+                    android:id="@+id/nutThaoTacThemGiaoDich"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -243,7 +243,7 @@
 
                 <!-- Action 2: Wallets -->
                 <LinearLayout
-                    android:id="@+id/btnQuickWallets"
+                    android:id="@+id/nutThaoTacVi"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -272,7 +272,7 @@
 
                 <!-- Action 3: Budgets -->
                 <LinearLayout
-                    android:id="@+id/btnQuickBudgets"
+                    android:id="@+id/nutThaoTacNgansach"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -301,7 +301,7 @@
 
                 <!-- Action 4: Reports -->
                 <LinearLayout
-                    android:id="@+id/btnQuickReports"
+                    android:id="@+id/nutThaoTacThongKe"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -360,7 +360,7 @@
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/btnManageBudgets"
+                            android:id="@+id/nutQuanLyHanMuc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -373,7 +373,7 @@
                     </RelativeLayout>
 
                     <TextView
-                        android:id="@+id/tvNoMainBudgets"
+                        android:id="@+id/nhanChuaCoHanMucTrangChu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Chưa có hạn mức chi tiêu nào trong tháng này. Hãy nhấn 'Ngân sách' để cài đặt."
@@ -390,7 +390,7 @@
                         android:scrollbars="vertical">
 
                         <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/rvHomeBudgets"
+                            android:id="@+id/danhSachHanMucTrangChu"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:nestedScrollingEnabled="false"
@@ -432,7 +432,7 @@
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/btnViewAll"
+                            android:id="@+id/nutXemTatCaGiaoDich"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -446,7 +446,7 @@
                     </RelativeLayout>
 
                     <TextView
-                        android:id="@+id/tvNoTransactions"
+                        android:id="@+id/nhanChuaCoGiaoDich"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/no_transactions"
@@ -462,7 +462,7 @@
                         android:scrollbars="vertical">
 
                         <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/rvRecentTransactions"
+                            android:id="@+id/danhSachGiaoDichGanDay"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:nestedScrollingEnabled="false" />
@@ -476,7 +476,7 @@
     </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabAddTransaction"
+        android:id="@+id/nutFabThemGiaoDich"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"

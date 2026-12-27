@@ -37,18 +37,18 @@ public class StatisticsActivity extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
         selectedCalendar = Calendar.getInstance();
 
-        tvCurrentMonth = findViewById(R.id.tvCurrentMonthStats);
-        tvTotalIncome = findViewById(R.id.tvStatTotalIncome);
-        tvTotalExpense = findViewById(R.id.tvStatTotalExpense);
-        tvBalanceDiff = findViewById(R.id.tvBalanceDiff);
-        tvNoExpenseChart = findViewById(R.id.tvNoExpenseChart);
-        pbChartIncome = findViewById(R.id.pbChartIncome);
-        pbChartExpense = findViewById(R.id.pbChartExpense);
-        layoutCategoryChartContainer = findViewById(R.id.layoutCategoryChartContainer);
+        tvCurrentMonth = findViewById(R.id.nhanThangHienTaiThongKe);
+        tvTotalIncome = findViewById(R.id.nhanTongThuThongKe);
+        tvTotalExpense = findViewById(R.id.nhanTongChiThongKe);
+        tvBalanceDiff = findViewById(R.id.nhanChenhLechThongKe);
+        tvNoExpenseChart = findViewById(R.id.nhanChuaCoDuLieuThongKe);
+        pbChartIncome = findViewById(R.id.thanhTienDoThuNhap);
+        pbChartExpense = findViewById(R.id.thanhTienDoChiTieu);
+        layoutCategoryChartContainer = findViewById(R.id.khungBieuDoDanhMuc);
 
-        View btnBack = findViewById(R.id.btnBackStats);
-        View btnPrev = findViewById(R.id.btnPrevMonthStats);
-        View btnNext = findViewById(R.id.btnNextMonthStats);
+        View btnBack = findViewById(R.id.nutQuayLaiThongKe);
+        View btnPrev = findViewById(R.id.nutThangTruocThongKe);
+        View btnNext = findViewById(R.id.nutThangSauThongKe);
 
         btnBack.setOnClickListener(v -> finish());
 

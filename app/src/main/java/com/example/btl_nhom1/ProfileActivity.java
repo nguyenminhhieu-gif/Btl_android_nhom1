@@ -40,11 +40,11 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void khoiTaoGiaoDien() {
-        tvProfileFullName = findViewById(R.id.tvProfileFullName);
-        tvProfileUsername = findViewById(R.id.tvProfileUsername);
-        tvProfileUserRole = findViewById(R.id.tvProfileUserRole);
-        tvUserWalletCount = findViewById(R.id.tvUserWalletCount);
-        tvUserTransactionCount = findViewById(R.id.tvUserTransactionCount);
+        tvProfileFullName = findViewById(R.id.nhanHoTenNguoiDung);
+        tvProfileUsername = findViewById(R.id.nhanTenDangNhapNguoiDung);
+        tvProfileUserRole = findViewById(R.id.nhanVaiTroNguoiDung);
+        tvUserWalletCount = findViewById(R.id.nhanSoLuongVi);
+        tvUserTransactionCount = findViewById(R.id.nhanSoLuongGiaoDich);
     }
 
     private void taiDuLieuCaNhan() {
@@ -61,10 +61,10 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void thietLapLangNgheSuKien() {
-        findViewById(R.id.btnBackProfile).setOnClickListener(v -> finish());
-        findViewById(R.id.btnEditFullName).setOnClickListener(v -> hienThiHopChoDoiTen());
-        findViewById(R.id.btnChangePassword).setOnClickListener(v -> hienThiHopChoDoiMatKhau());
-        findViewById(R.id.btnLogoutProfile).setOnClickListener(v -> xacNhanDangXuat());
+        findViewById(R.id.nutQuayLaiProfile).setOnClickListener(v -> finish());
+        findViewById(R.id.nutDoiTenHienThi).setOnClickListener(v -> hienThiHopChoDoiTen());
+        findViewById(R.id.nutDoiMatKhau).setOnClickListener(v -> hienThiHopChoDoiMatKhau());
+        findViewById(R.id.nutDangXuatNguoiDung).setOnClickListener(v -> xacNhanDangXuat());
     }
 
     private void hienThiHopChoDoiTen() {

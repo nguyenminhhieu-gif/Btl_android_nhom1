@@ -44,16 +44,16 @@ public class BudgetActivity extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
         selectedCalendar = Calendar.getInstance();
 
-        tvCurrentMonth = findViewById(R.id.tvCurrentMonthBudget);
-        tvEmptyBudget = findViewById(R.id.tvEmptyBudget);
-        spCategory = findViewById(R.id.spBudgetCategory);
-        etLimit = findViewById(R.id.etBudgetLimit);
-        rvBudgets = findViewById(R.id.rvBudgets);
+        tvCurrentMonth = findViewById(R.id.nhanThangHienTai);
+        tvEmptyBudget = findViewById(R.id.nhanChuaCoHanMuc);
+        spCategory = findViewById(R.id.spnDanhMucHanMuc);
+        etLimit = findViewById(R.id.oNhapSoTienHanMuc);
+        rvBudgets = findViewById(R.id.danhSachHanMuc);
 
-        View btnBack = findViewById(R.id.btnBackBudget);
-        View btnPrev = findViewById(R.id.btnPrevMonthBudget);
-        View btnNext = findViewById(R.id.btnNextMonthBudget);
-        Button btnSave = findViewById(R.id.btnSaveBudget);
+        View btnBack = findViewById(R.id.nutQuayLaiNgansach);
+        View btnPrev = findViewById(R.id.nutThangTruoc);
+        View btnNext = findViewById(R.id.nutThangSau);
+        Button btnSave = findViewById(R.id.nutLuuHanMuc);
 
         btnBack.setOnClickListener(v -> finish());
 

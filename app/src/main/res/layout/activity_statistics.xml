@@ -20,7 +20,7 @@
             android:layout_marginBottom="16dp">
 
             <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnBackStats"
+                android:id="@+id/nutQuayLaiThongKe"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:text="← Quay lại"
@@ -52,7 +52,7 @@
             android:layout_marginBottom="14dp">
 
             <ImageButton
-                android:id="@+id/btnPrevMonthStats"
+                android:id="@+id/nutThangTruocThongKe"
                 android:layout_width="48dp"
                 android:layout_height="40dp"
                 android:src="@drawable/ic_chevron_left"
@@ -61,7 +61,7 @@
                 android:contentDescription="Tháng trước" />
 
             <TextView
-                android:id="@+id/tvCurrentMonthStats"
+                android:id="@+id/nhanThangHienTaiThongKe"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -72,7 +72,7 @@
                 android:textColor="#0F172A"/>
 
             <ImageButton
-                android:id="@+id/btnNextMonthStats"
+                android:id="@+id/nutThangSauThongKe"
                 android:layout_width="48dp"
                 android:layout_height="40dp"
                 android:src="@drawable/ic_chevron_right"
@@ -105,7 +105,7 @@
                     android:textColor="#64748B"/>
 
                 <TextView
-                    android:id="@+id/tvStatTotalIncome"
+                    android:id="@+id/nhanTongThuThongKe"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="0 đ"
@@ -132,7 +132,7 @@
                     android:textColor="#64748B"/>
 
                 <TextView
-                    android:id="@+id/tvStatTotalExpense"
+                    android:id="@+id/nhanTongChiThongKe"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="0 đ"
@@ -162,7 +162,7 @@
                 android:layout_marginBottom="10dp"/>
 
             <TextView
-                android:id="@+id/tvBalanceDiff"
+                android:id="@+id/nhanChenhLechThongKe"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Chênh lệch: 0 đ"
@@ -179,7 +179,7 @@
                 android:textColor="#16A34A"/>
 
             <ProgressBar
-                android:id="@+id/pbChartIncome"
+                android:id="@+id/thanhTienDoThuNhap"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="14dp"
@@ -196,7 +196,7 @@
                 android:textColor="#DC2626"/>
 
             <ProgressBar
-                android:id="@+id/pbChartExpense"
+                android:id="@+id/thanhTienDoChiTieu"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="14dp"
@@ -223,7 +223,7 @@
                 android:layout_marginBottom="10dp"/>
 
             <TextView
-                android:id="@+id/tvNoExpenseChart"
+                android:id="@+id/nhanChuaCoDuLieuThongKe"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Chưa có dữ liệu chi tiêu trong tháng này."
@@ -233,7 +233,7 @@
                 android:visibility="gone"/>
 
             <LinearLayout
-                android:id="@+id/layoutCategoryChartContainer"
+                android:id="@+id/khungBieuDoDanhMuc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"/>

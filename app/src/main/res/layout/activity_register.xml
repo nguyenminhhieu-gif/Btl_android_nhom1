@@ -85,7 +85,7 @@
                     app:startIconTint="#2563EB">
 
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etFullName"
+                        android:id="@+id/oNhapHoTen"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Họ và tên"
@@ -112,7 +112,7 @@
                     app:startIconTint="#2563EB">
 
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etUsername"
+                        android:id="@+id/oNhapTenDangNhap"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Tên đăng nhập"
@@ -141,7 +141,7 @@
                     app:startIconTint="#2563EB">
 
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etPassword"
+                        android:id="@+id/oNhapMatKhau"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Mật khẩu"
@@ -170,7 +170,7 @@
                     app:startIconTint="#2563EB">
 
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etConfirmPassword"
+                        android:id="@+id/oNhapXacNhanMatKhau"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Xác nhận mật khẩu"
@@ -183,7 +183,7 @@
 
                 <!-- Register Button -->
                 <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btnRegister"
+                    android:id="@+id/nutDangKy"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:background="@drawable/bg_btn_primary"
@@ -208,7 +208,7 @@
                         android:textSize="14sp" />
 
                     <TextView
-                        android:id="@+id/tvLoginLink"
+                        android:id="@+id/nhanDangNhapQuayLai"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Đăng nhập"

@@ -28,11 +28,11 @@ public class LoginActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
 
-        etUsername = findViewById(R.id.etUsername);
-        etPassword = findViewById(R.id.etPassword);
-        btnLogin = findViewById(R.id.btnLogin);
-        tvRegisterLink = findViewById(R.id.tvRegisterLink);
-        tvQuickAdmin = findViewById(R.id.tvQuickAdmin);
+        etUsername = findViewById(R.id.oNhapTenDangNhap);
+        etPassword = findViewById(R.id.oNhapMatKhau);
+        btnLogin = findViewById(R.id.nutDangNhap);
+        tvRegisterLink = findViewById(R.id.nhanDangKyNgay);
+        tvQuickAdmin = findViewById(R.id.nhanDangNhapNhanhAdmin);
 
         // Check if already logged in via SharedPreferences
         SharedPreferences prefs = getSharedPreferences("AppPrefs", MODE_PRIVATE);
