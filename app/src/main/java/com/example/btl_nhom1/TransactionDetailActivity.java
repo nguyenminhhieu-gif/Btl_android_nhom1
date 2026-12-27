@@ -23,11 +23,8 @@ import com.example.btl_nhom1.model.Transaction;
 import com.example.btl_nhom1.model.Wallet;
 
 import java.text.DecimalFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 public class TransactionDetailActivity extends AppCompatActivity {
 
@@ -55,12 +52,12 @@ public class TransactionDetailActivity extends AppCompatActivity {
             return;
         }
 
-        initViews();
-        loadTransactionDetails();
-        setupClickListeners();
+        khoiTaoGiaoDien();
+        taiChiTietGiaoDich();
+        thietLapLangNgheSuKien();
     }
 
-    private void initViews() {
+    private void khoiTaoGiaoDien() {
         btnBack = findViewById(R.id.btnBack);
         imgDetailIcon = findViewById(R.id.imgDetailIcon);
 
@@ -74,7 +71,7 @@ public class TransactionDetailActivity extends AppCompatActivity {
         btnDeleteTransaction = findViewById(R.id.btnDeleteTransaction);
     }
 
-    private void loadTransactionDetails() {
+    private void taiChiTietGiaoDich() {
         currentTransaction = dbHelper.getTransactionById(transactionId);
         if (currentTransaction == null) {
             Toast.makeText(this, "Giao dịch không tồn tại hoặc đã bị xóa!", Toast.LENGTH_SHORT).show();
@@ -104,15 +101,15 @@ public class TransactionDetailActivity extends AppCompatActivity {
         }
     }
 
-    private void setupClickListeners() {
+    private void thietLapLangNgheSuKien() {
         btnBack.setOnClickListener(v -> finish());
 
-        btnDeleteTransaction.setOnClickListener(v -> confirmDeleteTransaction());
+        btnDeleteTransaction.setOnClickListener(v -> xacNhanXoaGiaoDich());
 
-        btnEditTransaction.setOnClickListener(v -> showEditTransactionDialog());
+        btnEditTransaction.setOnClickListener(v -> hienThiHopChoSuaGiaoDich());
     }
 
-    private void confirmDeleteTransaction() {
+    private void xacNhanXoaGiaoDich() {
         new AlertDialog.Builder(this)
                 .setTitle("Xác nhận xóa giao dịch")
                 .setMessage("Bạn có chắc chắn muốn xóa giao dịch này? Số dư ví sẽ tự động được hoàn lại!")
@@ -130,7 +127,7 @@ public class TransactionDetailActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void showEditTransactionDialog() {
+    private void hienThiHopChoSuaGiaoDich() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_transaction, null);
         builder.setView(view);
@@ -171,8 +168,8 @@ public class TransactionDetailActivity extends AppCompatActivity {
                 selectedWalletIndex = i;
             }
         }
-        ArrayAdapter<String> walletAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, walletNames);
-        walletAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> walletAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, walletNames);
+        walletAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spWallet.setAdapter(walletAdapter);
         spWallet.setSelection(selectedWalletIndex);
 
@@ -190,8 +187,8 @@ public class TransactionDetailActivity extends AppCompatActivity {
                     selectedCatIndex = i;
                 }
             }
-            ArrayAdapter<String> catAdapter = new ArrayAdapter<>(TransactionDetailActivity.this, android.R.layout.simple_spinner_item, catNames);
-            catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            ArrayAdapter<String> catAdapter = new ArrayAdapter<>(TransactionDetailActivity.this, R.layout.spinner_item, catNames);
+            catAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
             spCategory.setAdapter(catAdapter);
             spCategory.setSelection(selectedCatIndex);
         };
@@ -239,7 +236,7 @@ public class TransactionDetailActivity extends AppCompatActivity {
             boolean success = dbHelper.updateTransaction(currentTransaction, newTransaction);
             if (success) {
                 Toast.makeText(TransactionDetailActivity.this, "Đã cập nhật giao dịch thành công!", Toast.LENGTH_SHORT).show();
-                loadTransactionDetails();
+                taiChiTietGiaoDich();
                 setResult(RESULT_OK);
                 dialog.dismiss();
             } else {

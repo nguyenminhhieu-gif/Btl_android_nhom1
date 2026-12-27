@@ -39,7 +39,7 @@ public class LoginActivity extends AppCompatActivity {
         boolean isLoggedIn = prefs.getBoolean("is_logged_in", false);
         if (isLoggedIn) {
             String savedUsername = prefs.getString("username", "admin");
-            navigateToMain(savedUsername);
+            chuyenDenTrangChu(savedUsername);
             finish();
             return;
         }
@@ -69,7 +69,7 @@ public class LoginActivity extends AppCompatActivity {
                 editor.apply();
 
                 Toast.makeText(this, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
-                navigateToMain(username);
+                chuyenDenTrangChu(username);
             } else {
                 Toast.makeText(this, "Sai tên đăng nhập hoặc mật khẩu!", Toast.LENGTH_SHORT).show();
             }
@@ -87,7 +87,7 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    private void navigateToMain(String username) {
+    private void chuyenDenTrangChu(String username) {
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
         intent.putExtra("username", username);
         startActivity(intent);

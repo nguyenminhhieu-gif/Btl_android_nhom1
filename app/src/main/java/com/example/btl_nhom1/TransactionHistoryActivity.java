@@ -54,7 +54,7 @@ public class TransactionHistoryActivity extends AppCompatActivity {
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
                 if (result.getResultCode() == RESULT_OK) {
-                    performSearchAndFilter();
+                    thucHienTimKiemVaLoc();
                 }
             }
     );
@@ -66,15 +66,15 @@ public class TransactionHistoryActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
 
-        initViews();
-        setupSpinners();
-        setupListeners();
+        khoiTaoGiaoDien();
+        thietLapCacSpinnerFilter();
+        thietLapCacSuKienLangNghe();
 
         // Initial Data Load
-        performSearchAndFilter();
+        thucHienTimKiemVaLoc();
     }
 
-    private void initViews() {
+    private void khoiTaoGiaoDien() {
         btnBackHistory = findViewById(R.id.btnBackHistory);
         etSearchKeyword = findViewById(R.id.etSearchKeyword);
         rgTimeFilter = findViewById(R.id.rgTimeFilter);
@@ -95,7 +95,7 @@ public class TransactionHistoryActivity extends AppCompatActivity {
         rvHistoryTransactions.setAdapter(adapter);
     }
 
-    private void setupSpinners() {
+    private void thietLapCacSpinnerFilter() {
         // Setup Wallet Spinner
         walletList = dbHelper.getAllWallets();
         List<String> walletNames = new ArrayList<>();
@@ -103,8 +103,8 @@ public class TransactionHistoryActivity extends AppCompatActivity {
         for (Wallet w : walletList) {
             walletNames.add(w.getName());
         }
-        ArrayAdapter<String> walletAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, walletNames);
-        walletAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> walletAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, walletNames);
+        walletAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spFilterWallet.setAdapter(walletAdapter);
 
         // Setup Category Spinner
@@ -116,12 +116,12 @@ public class TransactionHistoryActivity extends AppCompatActivity {
         for (Category c : categoryList) {
             catNames.add(c.getName());
         }
-        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, catNames);
-        catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, catNames);
+        catAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spFilterCategory.setAdapter(catAdapter);
     }
 
-    private void setupListeners() {
+    private void thietLapCacSuKienLangNghe() {
         btnBackHistory.setOnClickListener(v -> finish());
 
         // Search Keyword TextWatcher
@@ -132,7 +132,7 @@ public class TransactionHistoryActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 searchKeyword = s.toString().trim();
-                performSearchAndFilter();
+                thucHienTimKiemVaLoc();
             }
 
             @Override
@@ -150,7 +150,7 @@ public class TransactionHistoryActivity extends AppCompatActivity {
             } else {
                 selectedTimeFilter = "ALL";
             }
-            performSearchAndFilter();
+            thucHienTimKiemVaLoc();
         });
 
         // Wallet Spinner Listener
@@ -162,7 +162,7 @@ public class TransactionHistoryActivity extends AppCompatActivity {
                 } else {
                     selectedWalletId = walletList.get(position - 1).getId();
                 }
-                performSearchAndFilter();
+                thucHienTimKiemVaLoc();
             }
 
             @Override
@@ -178,7 +178,7 @@ public class TransactionHistoryActivity extends AppCompatActivity {
                 } else {
                     selectedCategoryId = categoryList.get(position - 1).getId();
                 }
-                performSearchAndFilter();
+                thucHienTimKiemVaLoc();
             }
 
             @Override
@@ -186,7 +186,7 @@ public class TransactionHistoryActivity extends AppCompatActivity {
         });
     }
 
-    private void performSearchAndFilter() {
+    private void thucHienTimKiemVaLoc() {
         List<Transaction> transactions = dbHelper.searchAndFilterTransactions(
                 searchKeyword,
                 selectedTimeFilter,
@@ -200,8 +200,8 @@ public class TransactionHistoryActivity extends AppCompatActivity {
             if ("INCOME".equals(t.getType())) income += t.getAmount();
             else expense += t.getAmount();
         }
-        tvHistoryIncome.setText("Thu: +" + currencyFormatter.format(income));
-        tvHistoryExpense.setText("Chi: -" + currencyFormatter.format(expense));
+        if (tvHistoryIncome != null) tvHistoryIncome.setText("Thu: +" + currencyFormatter.format(income));
+        if (tvHistoryExpense != null) tvHistoryExpense.setText("Chi: -" + currencyFormatter.format(expense));
 
         if (transactions.isEmpty()) {
             tvNoHistory.setVisibility(View.VISIBLE);

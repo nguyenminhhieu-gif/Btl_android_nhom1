@@ -60,7 +60,7 @@ public class MainActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<Intent> activityLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
-            result -> loadDashboardData()
+            result -> taiDuLieuTrangChu()
     );
 
     @Override
@@ -80,7 +80,7 @@ public class MainActivity extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
 
         // Bind Views
-        initViews();
+        khoiTaoGiaoDien();
 
         // User Greeting & Profile Setup
         TextView tvGreeting = findViewById(R.id.tvGreeting);
@@ -104,13 +104,13 @@ public class MainActivity extends AppCompatActivity {
         rvRecentTransactions.setAdapter(transactionAdapter);
 
         // Load Data to UI
-        loadDashboardData();
+        taiDuLieuTrangChu();
 
         // Listeners
-        setupClickListeners();
+        thietLapCacSuKienLangNghe();
     }
 
-    private void initViews() {
+    private void khoiTaoGiaoDien() {
         tvTotalBalance = findViewById(R.id.tvTotalBalance);
         tvTotalIncome = findViewById(R.id.tvTotalIncome);
         tvTotalExpense = findViewById(R.id.tvTotalExpense);
@@ -139,7 +139,7 @@ public class MainActivity extends AppCompatActivity {
         rvRecentTransactions = findViewById(R.id.rvRecentTransactions);
     }
 
-    private void loadDashboardData() {
+    private void taiDuLieuTrangChu() {
         TextView tvGreeting = findViewById(R.id.tvGreeting);
         if (tvGreeting != null) {
             String username = getIntent().getStringExtra("username");
@@ -188,7 +188,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void setupClickListeners() {
+    private void thietLapCacSuKienLangNghe() {
         LinearLayout btnQuickAdd = findViewById(R.id.btnQuickAdd);
         LinearLayout btnQuickWallets = findViewById(R.id.btnQuickWallets);
         LinearLayout btnQuickBudgets = findViewById(R.id.btnQuickBudgets);
@@ -196,7 +196,7 @@ public class MainActivity extends AppCompatActivity {
         TextView btnViewAll = findViewById(R.id.btnViewAll);
         FloatingActionButton fabAdd = findViewById(R.id.fabAddTransaction);
 
-        View.OnClickListener addListener = v -> showAddTransactionDialog();
+        View.OnClickListener addListener = v -> hienThiHopChoThemGiaoDichNhanh();
 
         btnQuickAdd.setOnClickListener(addListener);
         fabAdd.setOnClickListener(addListener);
@@ -221,7 +221,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void showAddTransactionDialog() {
+    private void hienThiHopChoThemGiaoDichNhanh() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_transaction, null);
         builder.setView(view);
@@ -243,8 +243,8 @@ public class MainActivity extends AppCompatActivity {
         for (Wallet w : wallets) {
             walletNames.add(w.getName() + " (" + currencyFormatter.format(w.getBalance()) + ")");
         }
-        ArrayAdapter<String> walletAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, walletNames);
-        walletAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> walletAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, walletNames);
+        walletAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spWallet.setAdapter(walletAdapter);
 
         // Helper method to load categories based on type
@@ -256,8 +256,8 @@ public class MainActivity extends AppCompatActivity {
             for (Category c : currentCategories[0]) {
                 catNames.add(c.getName());
             }
-            ArrayAdapter<String> catAdapter = new ArrayAdapter<>(MainActivity.this, android.R.layout.simple_spinner_item, catNames);
-            catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            ArrayAdapter<String> catAdapter = new ArrayAdapter<>(MainActivity.this, R.layout.spinner_item, catNames);
+            catAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
             spCategory.setAdapter(catAdapter);
         };
 
@@ -297,7 +297,7 @@ public class MainActivity extends AppCompatActivity {
 
             if (success) {
                 Toast.makeText(MainActivity.this, "Đã thêm giao dịch thành công!", Toast.LENGTH_SHORT).show();
-                loadDashboardData();
+                taiDuLieuTrangChu();
                 dialog.dismiss();
             } else {
                 Toast.makeText(MainActivity.this, "Lỗi khi lưu giao dịch!", Toast.LENGTH_SHORT).show();

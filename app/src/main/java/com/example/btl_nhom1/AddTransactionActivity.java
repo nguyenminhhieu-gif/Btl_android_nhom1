@@ -74,15 +74,15 @@ public class AddTransactionActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
 
-        initViews();
-        setupWalletSpinner();
-        setupCategorySpinner();
-        setupAmountFormatter();
-        updateDateText();
-        setupListeners();
+        khoiTaoThanhPhanGiaoDien();
+        thietLapSpinnerVi();
+        thietLapSpinnerDanhMuc();
+        thietLapDinhDangSoTien();
+        capNhatNgayHienThi();
+        thietLapSuKienLangNghe();
     }
 
-    private void initViews() {
+    private void khoiTaoThanhPhanGiaoDien() {
         rgType = findViewById(R.id.rgTransactionType);
         rbExpense = findViewById(R.id.rbExpense);
         tilAmount = findViewById(R.id.tilAmount);
@@ -95,7 +95,7 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ Spinners
 
-    private void setupWalletSpinner() {
+    private void thietLapSpinnerVi() {
         wallets = dbHelper.getAllWallets();
         List<String> names = new ArrayList<>();
         for (Wallet w : wallets) {
@@ -107,8 +107,8 @@ public class AddTransactionActivity extends AppCompatActivity {
     }
 
     /** Danh mục thay đổi theo loại Thu nhập / Chi tiêu. */
-    private void setupCategorySpinner() {
-        categories = dbHelper.getCategoriesByType(currentType());
+    private void thietLapSpinnerDanhMuc() {
+        categories = dbHelper.getCategoriesByType(layLoaiGiaoDichHienTai());
         List<String> names = new ArrayList<>();
         for (Category c : categories) {
             names.add(c.getName());
@@ -118,14 +118,14 @@ public class AddTransactionActivity extends AppCompatActivity {
         spCategory.setAdapter(adapter);
     }
 
-    private String currentType() {
+    private String layLoaiGiaoDichHienTai() {
         return rbExpense.isChecked() ? TYPE_EXPENSE : TYPE_INCOME;
     }
 
     // ------------------------------------------------------------------ Amount input
 
     /** Tự chèn dấu chấm phân cách hàng nghìn khi gõ: 1500000 -> 1.500.000 */
-    private void setupAmountFormatter() {
+    private void thietLapDinhDangSoTien() {
         etAmount.addTextChangedListener(new TextWatcher() {
             private boolean editing = false;
 
@@ -143,7 +143,7 @@ public class AddTransactionActivity extends AppCompatActivity {
                 String digits = s.toString().replaceAll("[^0-9]", "");
                 digits = digits.replaceFirst("^0+(?!$)", ""); // bỏ số 0 đứng đầu
                 if (digits.length() > 15) digits = digits.substring(0, 15);
-                String formatted = groupThousands(digits);
+                String formatted = dinhDangPhanCachHangNghin(digits);
                 if (!formatted.equals(s.toString())) {
                     s.replace(0, s.length(), formatted);
                 }
@@ -154,7 +154,7 @@ public class AddTransactionActivity extends AppCompatActivity {
         });
     }
 
-    private static String groupThousands(String digits) {
+    private static String dinhDangPhanCachHangNghin(String digits) {
         StringBuilder sb = new StringBuilder();
         int len = digits.length();
         for (int i = 0; i < len; i++) {
@@ -166,16 +166,16 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ Date
 
-    private void updateDateText() {
+    private void capNhatNgayHienThi() {
         tvDate.setText(displayFormat.format(selectedDate.getTime()));
     }
 
-    private void showDatePicker() {
+    private void hienThiChonNgay() {
         DatePickerDialog picker = new DatePickerDialog(
                 this,
                 (view, year, month, dayOfMonth) -> {
                     selectedDate.set(year, month, dayOfMonth);
-                    updateDateText();
+                    capNhatNgayHienThi();
                 },
                 selectedDate.get(Calendar.YEAR),
                 selectedDate.get(Calendar.MONTH),
@@ -187,17 +187,17 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ Listeners & save
 
-    private void setupListeners() {
+    private void thietLapSuKienLangNghe() {
         ImageView btnBack = findViewById(R.id.btnBackAdd);
         Button btnSave = findViewById(R.id.btnSaveTransaction);
 
         btnBack.setOnClickListener(v -> finish());
-        tvDate.setOnClickListener(v -> showDatePicker());
-        rgType.setOnCheckedChangeListener((group, checkedId) -> setupCategorySpinner());
-        btnSave.setOnClickListener(v -> saveTransaction());
+        tvDate.setOnClickListener(v -> hienThiChonNgay());
+        rgType.setOnCheckedChangeListener((group, checkedId) -> thietLapSpinnerDanhMuc());
+        btnSave.setOnClickListener(v -> luuGiaoDichMoi());
     }
 
-    private void saveTransaction() {
+    private void luuGiaoDichMoi() {
         // 1. Số tiền
         String raw = etAmount.getText() == null ? "" : etAmount.getText().toString().trim();
         if (raw.isEmpty()) {
@@ -234,7 +234,7 @@ public class AddTransactionActivity extends AppCompatActivity {
         }
         Wallet wallet = wallets.get(walletPos);
         Category category = categories.get(catPos);
-        String type = currentType();
+        String type = layLoaiGiaoDichHienTai();
 
         // 3. Chi tiêu không được vượt quá số dư của ví
         if (TYPE_EXPENSE.equals(type) && amount > wallet.getBalance()) {

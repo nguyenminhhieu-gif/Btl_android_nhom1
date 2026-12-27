@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,12 +34,12 @@ public class ProfileActivity extends AppCompatActivity {
         currentUsername = prefs.getString("username", "admin");
         currentUserId = dbHelper.getUserIdByUsername(currentUsername);
 
-        initViews();
-        loadProfileData();
-        setupListeners();
+        khoiTaoGiaoDien();
+        taiDuLieuCaNhan();
+        thietLapLangNgheSuKien();
     }
 
-    private void initViews() {
+    private void khoiTaoGiaoDien() {
         tvProfileFullName = findViewById(R.id.tvProfileFullName);
         tvProfileUsername = findViewById(R.id.tvProfileUsername);
         tvProfileUserRole = findViewById(R.id.tvProfileUserRole);
@@ -48,7 +47,7 @@ public class ProfileActivity extends AppCompatActivity {
         tvUserTransactionCount = findViewById(R.id.tvUserTransactionCount);
     }
 
-    private void loadProfileData() {
+    private void taiDuLieuCaNhan() {
         String fullName = dbHelper.getUserFullName(currentUsername);
         tvProfileFullName.setText(fullName);
         tvProfileUsername.setText("@" + currentUsername);
@@ -61,21 +60,20 @@ public class ProfileActivity extends AppCompatActivity {
         tvUserTransactionCount.setText(transCount + " giao dịch");
     }
 
-    private void setupListeners() {
+    private void thietLapLangNgheSuKien() {
         findViewById(R.id.btnBackProfile).setOnClickListener(v -> finish());
-        findViewById(R.id.btnEditFullName).setOnClickListener(v -> showEditFullNameDialog());
-        findViewById(R.id.btnChangePassword).setOnClickListener(v -> showChangePasswordDialog());
-        findViewById(R.id.btnLogoutProfile).setOnClickListener(v -> confirmLogout());
+        findViewById(R.id.btnEditFullName).setOnClickListener(v -> hienThiHopChoDoiTen());
+        findViewById(R.id.btnChangePassword).setOnClickListener(v -> hienThiHopChoDoiMatKhau());
+        findViewById(R.id.btnLogoutProfile).setOnClickListener(v -> xacNhanDangXuat());
     }
 
-    private void showEditFullNameDialog() {
+    private void hienThiHopChoDoiTen() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Đổi tên hiển thị");
 
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_wallet_edit, null);
         builder.setView(view);
 
-        TextView labelName = view.findViewById(R.id.tv4InputName);
         EditText etName = view.findViewById(R.id.tv4InputName);
         TextView tvLabelMoney = view.findViewById(R.id.tv4InputMoney);
         EditText etMoney = view.findViewById(R.id.tv4InputMoney);
@@ -99,7 +97,7 @@ public class ProfileActivity extends AppCompatActivity {
             if (success) {
                 Toast.makeText(this, "Đã cập nhật tên hiển thị thành công!", Toast.LENGTH_SHORT).show();
                 setResult(RESULT_OK);
-                loadProfileData();
+                taiDuLieuCaNhan();
             } else {
                 Toast.makeText(this, "Lỗi khi cập nhật tên!", Toast.LENGTH_SHORT).show();
             }
@@ -109,7 +107,7 @@ public class ProfileActivity extends AppCompatActivity {
         builder.show();
     }
 
-    private void showChangePasswordDialog() {
+    private void hienThiHopChoDoiMatKhau() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Đổi mật khẩu tài khoản");
 
@@ -153,7 +151,7 @@ public class ProfileActivity extends AppCompatActivity {
         builder.show();
     }
 
-    private void confirmLogout() {
+    private void xacNhanDangXuat() {
         new AlertDialog.Builder(this)
                 .setTitle("Xác nhận đăng xuất")
                 .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?")

@@ -74,7 +74,7 @@ public class BudgetActivity extends AppCompatActivity {
                     .setPositiveButton("Xóa", (dialog, which) -> {
                         if (dbHelper.deleteBudget(budget.getId())) {
                             Toast.makeText(this, "Đã xóa hạn mức!", Toast.LENGTH_SHORT).show();
-                            loadBudgets();
+                            taiDanhSachHanMuc();
                         }
                     })
                     .setNegativeButton("Hủy", null)
@@ -84,26 +84,26 @@ public class BudgetActivity extends AppCompatActivity {
 
         btnPrev.setOnClickListener(v -> {
             selectedCalendar.add(Calendar.MONTH, -1);
-            loadBudgets();
+            taiDanhSachHanMuc();
         });
 
         btnNext.setOnClickListener(v -> {
             selectedCalendar.add(Calendar.MONTH, 1);
-            loadBudgets();
+            taiDanhSachHanMuc();
         });
 
-        btnSave.setOnClickListener(v -> saveBudget());
+        btnSave.setOnClickListener(v -> luuHanMucChiTieu());
 
-        loadBudgets();
+        taiDanhSachHanMuc();
     }
 
-    private String getFormattedMonthYear() {
+    private String layDinhDangThangNam() {
         SimpleDateFormat sdf = new SimpleDateFormat("MM/yyyy", Locale.getDefault());
         return sdf.format(selectedCalendar.getTime());
     }
 
-    private void loadBudgets() {
-        String monthYear = getFormattedMonthYear();
+    private void taiDanhSachHanMuc() {
+        String monthYear = layDinhDangThangNam();
         tvCurrentMonth.setText("Tháng " + monthYear);
 
         List<Budget> list = dbHelper.getBudgetsByMonth(monthYear);
@@ -117,7 +117,7 @@ public class BudgetActivity extends AppCompatActivity {
         }
     }
 
-    private void saveBudget() {
+    private void luuHanMucChiTieu() {
         if (expenseCategories.isEmpty()) {
             Toast.makeText(this, "Không có danh mục chi tiêu!", Toast.LENGTH_SHORT).show();
             return;
@@ -134,13 +134,13 @@ public class BudgetActivity extends AppCompatActivity {
         }
 
         Category selectedCat = expenseCategories.get(spCategory.getSelectedItemPosition());
-        String monthYear = getFormattedMonthYear();
+        String monthYear = layDinhDangThangNam();
 
         boolean success = dbHelper.insertOrUpdateBudget(selectedCat.getId(), limit, monthYear);
         if (success) {
             Toast.makeText(this, "Đã lưu hạn mức cho " + selectedCat.getName(), Toast.LENGTH_SHORT).show();
             etLimit.setText("");
-            loadBudgets();
+            taiDanhSachHanMuc();
         } else {
             Toast.makeText(this, "Lỗi khi lưu hạn mức!", Toast.LENGTH_SHORT).show();
         }

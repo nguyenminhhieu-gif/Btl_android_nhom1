@@ -4,7 +4,6 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -55,18 +54,18 @@ public class StatisticsActivity extends AppCompatActivity {
 
         btnPrev.setOnClickListener(v -> {
             selectedCalendar.add(Calendar.MONTH, -1);
-            loadStatistics();
+            taiBaoCaoThongKe();
         });
 
         btnNext.setOnClickListener(v -> {
             selectedCalendar.add(Calendar.MONTH, 1);
-            loadStatistics();
+            taiBaoCaoThongKe();
         });
 
-        loadStatistics();
+        taiBaoCaoThongKe();
     }
 
-    private void loadStatistics() {
+    private void taiBaoCaoThongKe() {
         SimpleDateFormat sdf = new SimpleDateFormat("MM/yyyy", Locale.getDefault());
         String monthYear = sdf.format(selectedCalendar.getTime());
         tvCurrentMonth.setText("Tháng " + monthYear);
