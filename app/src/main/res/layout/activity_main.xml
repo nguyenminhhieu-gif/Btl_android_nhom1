@@ -383,12 +383,20 @@
                         android:padding="12dp"
                         android:visibility="gone" />
 
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rvHomeBudgets"
+                    <androidx.core.widget.NestedScrollView
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:nestedScrollingEnabled="false"
-                        tools:listitem="@layout/item_budget" />
+                        android:layout_height="220dp"
+                        android:fadeScrollbars="false"
+                        android:scrollbars="vertical">
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvHomeBudgets"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false"
+                            tools:listitem="@layout/item_budget" />
+
+                    </androidx.core.widget.NestedScrollView>
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
