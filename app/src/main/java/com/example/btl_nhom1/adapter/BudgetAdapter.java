@@ -29,9 +29,16 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         void onDelete(Budget budget);
     }
 
+    private final boolean showDeleteButton;
+
     public BudgetAdapter(Context context, List<Budget> budgetList, OnBudgetDeleteListener deleteListener) {
+        this(context, budgetList, true, deleteListener);
+    }
+
+    public BudgetAdapter(Context context, List<Budget> budgetList, boolean showDeleteButton, OnBudgetDeleteListener deleteListener) {
         this.context = context;
         this.budgetList = budgetList;
+        this.showDeleteButton = showDeleteButton;
         this.deleteListener = deleteListener;
     }
 
@@ -86,9 +93,12 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
             holder.tvWarning.setText("✅ Trong tầm kiểm soát. Còn lại " + formatter.format(limit - used));
         }
 
-        holder.btnDelete.setOnClickListener(v -> {
-            if (deleteListener != null) deleteListener.onDelete(b);
-        });
+        if (holder.btnDelete != null) {
+            holder.btnDelete.setVisibility(showDeleteButton ? View.VISIBLE : View.GONE);
+            holder.btnDelete.setOnClickListener(v -> {
+                if (deleteListener != null) deleteListener.onDelete(b);
+            });
+        }
     }
 
     @Override

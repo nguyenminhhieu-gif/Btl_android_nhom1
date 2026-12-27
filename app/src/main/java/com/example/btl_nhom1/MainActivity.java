@@ -27,6 +27,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.btl_nhom1.adapter.BudgetAdapter;
 import com.example.btl_nhom1.adapter.TransactionAdapter;
 import com.example.btl_nhom1.database.DatabaseHelper;
 import com.example.btl_nhom1.model.Budget;
@@ -49,7 +50,8 @@ public class MainActivity extends AppCompatActivity {
     // UI Components
     private TextView tvTotalBalance, tvTotalIncome, tvTotalExpense;
     private TextView tvNoMainBudgets, btnManageBudgets;
-    private LinearLayout layoutHomeBudgetsContainer;
+    private RecyclerView rvHomeBudgets;
+    private BudgetAdapter homeBudgetAdapter;
     private TextView tvNoTransactions;
     private RecyclerView rvRecentTransactions;
     private TransactionAdapter transactionAdapter;
@@ -115,13 +117,22 @@ public class MainActivity extends AppCompatActivity {
 
         tvNoMainBudgets = findViewById(R.id.tvNoMainBudgets);
         btnManageBudgets = findViewById(R.id.btnManageBudgets);
-        layoutHomeBudgetsContainer = findViewById(R.id.layoutHomeBudgetsContainer);
+        rvHomeBudgets = findViewById(R.id.rvHomeBudgets);
 
         if (btnManageBudgets != null) {
             btnManageBudgets.setOnClickListener(v -> {
                 Intent intent = new Intent(MainActivity.this, BudgetActivity.class);
                 activityLauncher.launch(intent);
             });
+        }
+
+        if (rvHomeBudgets != null) {
+            rvHomeBudgets.setLayoutManager(new LinearLayoutManager(this));
+            homeBudgetAdapter = new BudgetAdapter(this, new ArrayList<>(), false, budget -> {
+                Intent intent = new Intent(MainActivity.this, BudgetActivity.class);
+                activityLauncher.launch(intent);
+            });
+            rvHomeBudgets.setAdapter(homeBudgetAdapter);
         }
 
         tvNoTransactions = findViewById(R.id.tvNoTransactions);
@@ -149,70 +160,19 @@ public class MainActivity extends AppCompatActivity {
         tvTotalIncome.setText("+" + currencyFormatter.format(totalIncome));
         tvTotalExpense.setText("-" + currencyFormatter.format(totalExpense));
 
-        // 2. All Budget Items Overview for Current Month
+        // 2. All Budget Items Overview for Current Month (Vertical Scroll List)
         SimpleDateFormat monthFormat = new SimpleDateFormat("MM/yyyy", Locale.getDefault());
         String currentMonthYear = monthFormat.format(new Date());
 
         List<Budget> budgetList = dbHelper.getBudgetsByMonth(currentMonthYear);
-        if (layoutHomeBudgetsContainer != null) {
-            layoutHomeBudgetsContainer.removeAllViews();
-            if (budgetList == null || budgetList.isEmpty()) {
-                if (tvNoMainBudgets != null) tvNoMainBudgets.setVisibility(View.VISIBLE);
-            } else {
-                if (tvNoMainBudgets != null) tvNoMainBudgets.setVisibility(View.GONE);
-                for (Budget b : budgetList) {
-                    View itemView = LayoutInflater.from(this).inflate(R.layout.item_budget, layoutHomeBudgetsContainer, false);
-                    TextView tvCat = itemView.findViewById(R.id.tvItemBudgetCat);
-                    TextView tvPercent = itemView.findViewById(R.id.tvItemBudgetPercent);
-                    TextView tvAmount = itemView.findViewById(R.id.tvItemBudgetAmount);
-                    TextView tvWarning = itemView.findViewById(R.id.tvItemBudgetWarning);
-                    ProgressBar pbProgress = itemView.findViewById(R.id.pbItemBudget);
-                    View btnDelete = itemView.findViewById(R.id.btnDeleteBudget);
-
-                    if (btnDelete != null) btnDelete.setVisibility(View.GONE); // Hide delete button on home page
-
-                    tvCat.setText(b.getCategoryName());
-                    double used = b.getUsedAmount();
-                    double limit = b.getLimitAmount();
-                    int actualPercent = limit > 0 ? (int) Math.round((used / limit) * 100) : 0;
-
-                    tvPercent.setText(actualPercent + "%");
-                    tvAmount.setText("Đã chi: " + currencyFormatter.format(used) + " / Hạn mức: " + currencyFormatter.format(limit));
-                    pbProgress.setProgress(Math.min(100, actualPercent));
-
-                    if (actualPercent >= 100) {
-                        int colorRed = android.graphics.Color.parseColor("#B91C1C");
-                        tvPercent.setTextColor(colorRed);
-                        tvPercent.setBackgroundResource(R.drawable.bg_badge_expense);
-                        tvWarning.setTextColor(colorRed);
-                        tvWarning.setBackgroundResource(R.drawable.bg_badge_expense);
-                        pbProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(colorRed));
-                        tvWarning.setText("🚨 CẢNH BÁO: Vượt hạn mức " + currencyFormatter.format(used - limit) + "!");
-                    } else if (actualPercent >= 80) {
-                        int colorOrange = android.graphics.Color.parseColor("#B45309");
-                        tvPercent.setTextColor(colorOrange);
-                        tvPercent.setBackgroundResource(R.drawable.bg_badge_warning);
-                        tvWarning.setTextColor(colorOrange);
-                        tvWarning.setBackgroundResource(R.drawable.bg_badge_warning);
-                        pbProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F59E0B")));
-                        tvWarning.setText("⚠️ CẢNH BÁO: Sắp chạm trần! Còn " + currencyFormatter.format(limit - used));
-                    } else {
-                        int colorGreen = android.graphics.Color.parseColor("#15803D");
-                        tvPercent.setTextColor(android.graphics.Color.parseColor("#1D4ED8"));
-                        tvPercent.setBackgroundResource(R.drawable.bg_month_bar);
-                        tvWarning.setTextColor(colorGreen);
-                        tvWarning.setBackgroundResource(R.drawable.bg_badge_income);
-                        pbProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#10B981")));
-                        tvWarning.setText("✅ Trong tầm kiểm soát. Còn lại " + currencyFormatter.format(limit - used));
-                    }
-
-                    itemView.setOnClickListener(v -> {
-                        Intent intent = new Intent(MainActivity.this, BudgetActivity.class);
-                        activityLauncher.launch(intent);
-                    });
-
-                    layoutHomeBudgetsContainer.addView(itemView);
-                }
+        if (budgetList == null || budgetList.isEmpty()) {
+            if (tvNoMainBudgets != null) tvNoMainBudgets.setVisibility(View.VISIBLE);
+            if (rvHomeBudgets != null) rvHomeBudgets.setVisibility(View.GONE);
+        } else {
+            if (tvNoMainBudgets != null) tvNoMainBudgets.setVisibility(View.GONE);
+            if (rvHomeBudgets != null) {
+                rvHomeBudgets.setVisibility(View.VISIBLE);
+                homeBudgetAdapter.updateData(budgetList);
             }
         }
 
